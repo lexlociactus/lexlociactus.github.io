@@ -397,6 +397,23 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 </main>
 
 <script>
+// 音の共通の入口。スマホ（とくに iPhone）は、指で触れた瞬間に音の準備をしないと鳴らない。
+// 消音スイッチが入っていても鳴るよう、再生用の音声セッションに切り替え、無音の音声を流しておく。
+window.__audio=(function(){
+  let ac=null,tag=null,want=false;
+  function get(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+    if(ac.state!=="running"){try{ac.resume()}catch(e){}}return ac}
+  function keep(on){want=on;
+    if(on){if(!tag){tag=new Audio("data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==");tag.loop=true;tag.setAttribute('playsinline','');tag.preload="auto"}
+      if(!document.hidden){const p=tag.play();if(p&&p.catch)p.catch(()=>{})}}
+    else if(tag)tag.pause()}
+  function unlock(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+    const c=get();if(!c)return;
+    try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
+    if(want)keep(true)}
+  ["pointerdown","touchend","click","keydown"].forEach(t=>addEventListener(t,unlock,{capture:true,passive:true}));
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){if(tag)tag.pause()}else if(want)keep(true)});
+  get.keep=keep;get.unlock=unlock;return get})();
 // 日記データ（Googleサイトの原文）
 const DIARY=[
  {d:"2026/06/23",w:"火",c:"日常",b:"一か月弱、本当に忙しかった。修論の中間発表、就活、[[空手|karate]]の試験等々に追い込まれていた。これからあと8か月ほど、学生生活を駆け抜けるぞ！！！！！"},
@@ -498,7 +515,7 @@ document.getElementById('copy').addEventListener('click',()=>{
   const talk=document.getElementById('talk'),txt=document.getElementById('talkText'),opts=document.getElementById('talkOpts');
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let queue=[],typing=null,full="",sound=false,ac=null,onDone=null,choosing=false,afterFn=null;
-  function blip(){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=660+Math.random()*80;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.03)}catch(e){}}
+  function blip(){if(!sound)return;try{ac=window.__audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=660+Math.random()*80;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.03)}catch(e){}}
   function runAfter(){const f=afterFn;afterFn=null;if(f)f()}
   function type(line,after){if(window.__wanLine)window.__wanLine(line);full=line;txt.textContent="";clearInterval(typing);opts.hidden=true;afterFn=after||null;
     if(still){txt.textContent=full;runAfter();return}
@@ -520,7 +537,7 @@ document.getElementById('copy').addEventListener('click',()=>{
   talk.addEventListener('click',advance);
   window.__talk={react(line){if(choosing)return;talk.hidden=false;type(line)},advance,choosing:()=>choosing};
   addEventListener('keydown',e=>{if(talk.hidden||choosing)return;if(e.key==="Enter"||e.key===" "||e.key==="z"){e.preventDefault();advance()}if(e.key==="Escape"){queue=[];advance()}});
-  document.getElementById('soundBtn').addEventListener('click',e=>{sound=!sound;e.currentTarget.textContent="おと："+(sound?"ON":"OFF");e.currentTarget.setAttribute('aria-pressed',String(sound));blip()});
+  document.getElementById('soundBtn').addEventListener('click',e=>{sound=!sound;window.__audio.unlock();window.__audio.keep(sound);e.currentTarget.textContent="おと："+(sound?"ON":"OFF");e.currentTarget.setAttribute('aria-pressed',String(sound));blip()});
 
   const GLINT={
     1:["＊ 星のかけらを みつけた！","＊ よく見ると 点と点が\n　 糸で つながっている。"],
@@ -566,7 +583,7 @@ document.getElementById('copy').addEventListener('click',()=>{
     say(GLINT[k],found.size===5?()=>say(GLINT.all):null);
   }));
   paint();
-  window.__say=say;window.__talking=()=>!talk.hidden;window.__beep=(f,d)=>{if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.05))}catch(e){}};
+  window.__say=say;window.__talking=()=>!talk.hidden;window.__beep=(f,d)=>{if(!sound)return;try{ac=window.__audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.05))}catch(e){}};
   let seen=false;try{seen=sessionStorage.getItem('hello')==="1";sessionStorage.setItem('hello',"1")}catch(e){}
   if(!seen&&(location.hash===""||location.hash==="#home"))setTimeout(()=>say(["＊ ようこそ。"]),900);
 })();
@@ -978,7 +995,7 @@ function moveSpin(e){const now=performance.now(),dx=e.clientX-spin.cx,dy=e.clien
 setInterval(()=>{if(spin.on&&spin.dir&&performance.now()-spin.lastGain>1500)resetSpin(MISS())},250);
 // 音（まわすときだけ。後半5回は ド・ミ・ソ・ド・ミ と上がっていく）
 let ac=null;
-function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(_){ac=null}}
+function audio(){ac=window.__audio?window.__audio():null}
 function tone(f,t0,dur,vol,type){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t0);
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+dur+.02)}
 const RISE=[523.25,659.25,783.99,1046.5,1318.5];
