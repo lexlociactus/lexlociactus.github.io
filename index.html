@@ -135,7 +135,12 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 .glint[data-found="true"]{opacity:.18;cursor:default;transform:none}
 .hero .glint{position:absolute;right:16%;bottom:20%;z-index:2}
 @media (prefers-reduced-motion:no-preference){.glint:not([data-found="true"]){animation:twinkle 2.6s ease-in-out infinite}@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.9}}}
-.found{display:inline-flex;gap:6px;align-items:center}
+.found{display:inline-flex;gap:6px;align-items:center;background:none;border:0;color:var(--sub);font:inherit;letter-spacing:inherit;text-transform:inherit;padding:4px}
+.opts{display:flex;gap:18px;margin-top:4px}
+.opts button{font-family:var(--pixel);font-size:15px;background:none;border:0;color:#fff;cursor:pointer;padding:2px 4px}
+.opts button::before{content:"　";}
+.opts button:hover::before,.opts button:focus-visible::before{content:"▶";color:var(--mag)}
+.opts button:focus-visible{outline:none}
 .found i{font-style:normal;color:var(--line)}
 .found i.on{color:var(--mag)}
 
@@ -340,10 +345,10 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
   </div>
 </section>
 
-<footer class="mono"><span class="found" aria-live="polite">FOUND <span id="foundDots"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span></span>
+<footer class="mono"><span class="found" aria-label="FOUND">FOUND <span id="foundDots" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span></span>
 <span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="tbtn" id="talkBtn">はなしかける</button><button type="button" class="tbtn" id="soundBtn" aria-pressed="false">おと：OFF</button></span>
 <span>© 2025–2026 SHUTO TAKAHASHI All Rights Reserved</span><span>SINCE 2025.03.19</span></footer>
-<div class="talk" id="talk" role="dialog" aria-live="polite" aria-label="会話" hidden><span class="who">SHUTO</span><p id="talkText"></p><span class="next" aria-hidden="true">▼</span></div>
+<div class="talk" id="talk" role="dialog" aria-live="polite" aria-label="会話" hidden><span class="who">SHUTO</span><p id="talkText"></p><div class="opts" id="talkOpts" hidden></div><span class="next" aria-hidden="true">▼</span></div>
 </main>
 
 <script>
@@ -423,25 +428,33 @@ document.getElementById('copy').addEventListener('click',()=>{
 })();
 // 会話と、きらりと光るもの
 (function(){
-  const talk=document.getElementById('talk'),txt=document.getElementById('talkText');
+  const talk=document.getElementById('talk'),txt=document.getElementById('talkText'),opts=document.getElementById('talkOpts');
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let queue=[],typing=null,full="",sound=false,ac=null,onDone=null;
+  let queue=[],typing=null,full="",sound=false,ac=null,onDone=null,choosing=false,afterFn=null;
   function blip(){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=660+Math.random()*80;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.03)}catch(e){}}
-  function show(line){full=line;txt.textContent="";clearInterval(typing);
-    if(still){txt.textContent=full;return}
-    let i=0;typing=setInterval(()=>{txt.textContent=full.slice(0,++i);if(i%2)blip();if(i>=full.length){clearInterval(typing);typing=null}},38)}
+  function runAfter(){const f=afterFn;afterFn=null;if(f)f()}
+  function type(line,after){full=line;txt.textContent="";clearInterval(typing);opts.hidden=true;afterFn=after||null;
+    if(still){txt.textContent=full;runAfter();return}
+    let i=0;typing=setInterval(()=>{txt.textContent=full.slice(0,++i);if(i%2)blip();if(i>=full.length){clearInterval(typing);typing=null;runAfter()}},38)}
+  function show(item){
+    if(typeof item==="string"){choosing=false;type(item);return}
+    // 選択肢つきのセリフ
+    choosing=true;
+    type(item.q,()=>{opts.innerHTML="";item.opts.forEach(([label,lines],i)=>{const b=document.createElement('button');b.type="button";b.textContent=label;
+      b.addEventListener('click',ev=>{ev.stopPropagation();choosing=false;opts.hidden=true;queue=lines.slice().concat(queue);show(queue.shift())});opts.appendChild(b)});
+      opts.hidden=false;opts.querySelector('button').focus()});
+  }
   function say(lines,done){queue=lines.slice();onDone=done||null;talk.hidden=false;show(queue.shift())}
   function advance(){
-    if(typing){clearInterval(typing);typing=null;txt.textContent=full;return}
+    if(typing){clearInterval(typing);typing=null;txt.textContent=full;runAfter();return}
+    if(choosing)return;
     if(queue.length){show(queue.shift());return}
     talk.hidden=true;const d=onDone;onDone=null;if(d)d()}
   talk.addEventListener('click',advance);
-  addEventListener('keydown',e=>{if(talk.hidden)return;if(e.key==="Enter"||e.key===" "||e.key==="z"){e.preventDefault();advance()}if(e.key==="Escape"){queue=[];advance()}});
+  addEventListener('keydown',e=>{if(talk.hidden||choosing)return;if(e.key==="Enter"||e.key===" "||e.key==="z"){e.preventDefault();advance()}if(e.key==="Escape"){queue=[];advance()}});
   document.getElementById('soundBtn').addEventListener('click',e=>{sound=!sound;e.currentTarget.textContent="おと："+(sound?"ON":"OFF");e.currentTarget.setAttribute('aria-pressed',String(sound));blip()});
 
-  const LINES={
-    hello:["＊ ようこそ。\n　 ここは 髙橋柊斗の ホームページ。","＊ 日記や つくったものが\n　 しまってある。","＊ ところどころに きらりと光るものが\n　 落ちているらしい。 ぜんぶで 5つ。"],
-    talk:["＊ いまは 修士2年。\n　 駒場の研究室で 実験の毎日。","＊ ひまがあれば 本を読んで、\n　 おいしいものを たべている。"],
+  const GLINT={
     1:["＊ 星のかけらを みつけた！","＊ よく見ると 点と点が\n　 糸で つながっている。"],
     2:["＊ くしゃくしゃの メモを みつけた！","＊ 「可及的速やかに 呑みたい」と\n　 書いてある。"],
     3:["＊ 酒粕の においがする……。","＊ まだ 試していないらしい。"],
@@ -449,6 +462,30 @@ document.getElementById('copy').addEventListener('click',()=>{
     5:["＊ しおりを みつけた！","＊ 読書メーターの あいだに\n　 はさまっていた。"],
     all:["＊ 5つ ぜんぶ みつけた！","＊ ここまで 読んでくれて\n　 ありがとう。","＊ よかったら 感想を\n　 メールで おくってね。"]
   };
+  // 「はなしかける」：いるページによって、話すことが変わる。話すたびに次の話題へ。
+  const TALK={
+    home:[["＊ ここは 入り口。"],["＊ 背景の 点たちは\n　 ひとなつっこいらしい。"],["＊ いまは 修士2年。\n　 駒場の研究室で 実験の毎日。"],["＊ ひまがあれば 本を読んで、\n　 おいしいものを たべている。"]],
+    diary:[["＊ 日記は ときどき ふえる。"],["＊ 2026年の3月は\n　 いそがしかった みたいだ。"],["＊ 喫煙所での 不定期な邂逅……。","＊ ……なんだか いいね。"],["＊ 人生設計は 6つも あるらしい。","＊ ぜんぶ やるつもり らしい。"]],
+    projects:[["＊ 読書会と DJ は\n　 まだ 準備中らしい。"],["＊ ルジャンドルと レーベンシュテインを\n　 すこしずつ 訳している。"],["＊ 気になるものは\n　 OPEN から 中に入れる。"]],
+    "komaba-gig":[["＊ 駒場で 音が鳴っていた\n　 2回ぶんの 記録。"],["＊ 写真は まだ 届いていない。"]],
+    france:[["＊ 「戦略」とだけ 書いてある。"],["＊ いつか フランスに\n　 滞在する つもりらしい。"]],
+    bishoku:[[{q:"＊ おなか すいてる？",opts:[["はい",["＊ 郡山の 開成館で\n　 味噌クリームパスタを たべたらしい。","＊ ……いいなあ。"]],["いいえ",["＊ じゃあ 本を 喰らおう。","＊ 内田百閒『御馳走帖』なんて どう？"]]]}],["＊ 0次会は 主食。\n　 n次会は 酒と肴。"],["＊ 自炊編は まだ 白紙だ。"]],
+    works:[["＊ 書いたもの・関わったものは 10こ。\n　 漫画も 音楽も ある。"],["＊ 『よこっとび』の 創刊号は\n　 うさぎの話 だけ。"],[{q:"＊ ニーチェ 読んだこと ある？",opts:[["ある",["＊ 「ツァラトゥストラの露」も\n　 読んでみて ほしいらしい。"]],["ない",["＊ ……そうか。","＊ 露の イメージから\n　 入るのも わるくない。"]]]}]],
+    links:[["＊ 本は 読書メーター、\n　 映画は Filmarks に 記録している。"],["＊ 研究のことは researchmap に。"]],
+    about:[["＊ 連絡は メールで。\n　 COPY ボタンが 便利だ。"],["＊ 2003年 うまれ。"]]
+  };
+  const count={};let total=0,greeted=false;
+  function view(){const h=location.hash.slice(1);return TALK[h]?h:"home"}
+  document.getElementById('talkBtn').addEventListener('click',()=>{
+    total++;const v=view(),list=TALK[v],i=(count[v]||0)%list.length;count[v]=(count[v]||0)+1;
+    let lines=list[i].slice();
+    if(!greeted){greeted=true;const h=new Date().getHours();
+      if(h<5)lines.unshift("＊ こんな 夜ふけに……。");else if(h<10)lines.unshift("＊ おはよう。");else if(h>=22)lines.unshift("＊ もう おそいよ。")}
+    if(total===12)lines=["＊ ……そんなに 話すことは\n　 もう ないよ。"];
+    if(found.size===5&&count[v]===list.length+1)lines.push("＊ ✦を ぜんぶ 見つけた人だ……！");
+    say(lines);
+  });
+
   let found=new Set();
   try{found=new Set(JSON.parse(localStorage.getItem('glints')||'[]'))}catch(e){}
   function paint(){
@@ -458,12 +495,11 @@ document.getElementById('copy').addEventListener('click',()=>{
   document.querySelectorAll('.glint').forEach(g=>g.addEventListener('click',()=>{
     const k=g.dataset.g;if(found.has(k)){say(["＊ もう ひろったものだ。"]);return}
     found.add(k);try{localStorage.setItem('glints',JSON.stringify([...found]))}catch(e){}paint();
-    say(LINES[k],found.size===5?()=>say(LINES.all):null);
+    say(GLINT[k],found.size===5?()=>say(GLINT.all):null);
   }));
-  document.getElementById('talkBtn').addEventListener('click',()=>say(LINES.talk));
   paint();
   let seen=false;try{seen=sessionStorage.getItem('hello')==="1";sessionStorage.setItem('hello',"1")}catch(e){}
-  if(!seen&&(location.hash===""||location.hash==="#home"))setTimeout(()=>say(LINES.hello),900);
+  if(!seen&&(location.hash===""||location.hash==="#home"))setTimeout(()=>say(["＊ ようこそ。"]),900);
 })();
 </script>
 
