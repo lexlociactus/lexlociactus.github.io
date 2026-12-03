@@ -175,6 +175,39 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
   .scroll{animation:drip 2.4s ease-in-out infinite}
   @keyframes drip{0%{transform:translateX(-50%) scaleY(0);transform-origin:top}45%{transform:translateX(-50%) scaleY(1);transform-origin:top}55%{transform:translateX(-50%) scaleY(1);transform-origin:bottom}100%{transform:translateX(-50%) scaleY(0);transform-origin:bottom}}
 }
+/* わんわん */
+.talk .wan{position:absolute;right:14px;bottom:calc(100% - 4px);width:128px;height:192px;perspective:600px;perspective-origin:50% 40%;pointer-events:none}
+.wan-holder{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.wan-sprite{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;shape-rendering:crispEdges}
+.wan-sprite rect{pointer-events:visiblePainted;touch-action:none;cursor:pointer}
+.wan-holder.over .wan-sprite rect{cursor:none}
+.wan-holder.settle .wan-sprite{transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.wan-holder.lay .wan-sprite{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.wan-holder.jiggle .wan-sprite{animation:wanjig .35s steps(4)}
+.wan-holder.hop .wan-sprite{animation:wanhop .3s steps(3)}
+@keyframes wanjig{25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+@keyframes wanhop{50%{transform:translateY(-5px)}}
+.wan-realhand{position:absolute;left:36px;top:88px;width:56px;height:121px;pointer-events:none;transform:translateZ(.01px);animation:wanpop .18s ease-out}
+.wan-realhand svg{width:100%;height:100%;display:block}
+@keyframes wanpop{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.wan-dots{position:absolute;left:50%;top:-12px;transform:translateX(-50%);display:flex;gap:5px}
+.wan-dots i{width:5px;height:5px;background:#333;transform:rotate(45deg)}
+.wan-dots i.on{background:var(--mag)}
+.wan-hand{position:fixed;left:0;top:0;width:30px;height:30px;pointer-events:none;z-index:60;shape-rendering:crispEdges}
+.wan-ring{position:fixed;width:10px;height:10px;margin:-5px 0 0 -5px;border:2px solid var(--mag);border-radius:50%;pointer-events:none;z-index:59}
+.wan-flash{position:fixed;inset:0;background:#fff;z-index:70;pointer-events:none;animation:wanfl .5s ease-out forwards}
+@keyframes wanfl{from{opacity:1}to{opacity:0}}
+.wan-sparks{position:fixed;inset:0;width:100vw;height:100vh;z-index:71;pointer-events:none}
+.wan-shake{animation:wansh .45s steps(6)}
+@keyframes wansh{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
+.wan-scene{position:fixed;inset:0;z-index:65;background:#000;display:grid;place-items:center;animation:wansc 1.2s ease-out;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+@keyframes wansc{from{opacity:0}to{opacity:1}}
+.wan-scene-in{width:min(560px,100%);display:flex;flex-direction:column;align-items:center;gap:24px}
+.wan-dizzy{width:160px;height:240px;shape-rendering:crispEdges;animation:wanwob 2.4s ease-in-out infinite}
+@keyframes wanwob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.wan-scene-text{margin:0;width:100%;min-height:3.8em;white-space:pre-wrap;font-family:var(--pixel);font-size:16px;line-height:1.9;color:#fff;border:3px double #fff;border-radius:10px;padding:16px 20px 14px}
+.wan-hand[hidden],.wan-ring[hidden],.wan-flash[hidden],.wan-sparks[hidden],.wan-scene[hidden],.wan-realhand[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.wan-dizzy,.wan-holder.jiggle .wan-sprite,.wan-holder.hop .wan-sprite{animation:none}}
 </style>
 
 </head>
@@ -360,7 +393,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 <footer class="mono"><span class="found" aria-label="FOUND">FOUND <span id="foundDots" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span></span>
 <span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="tbtn" id="talkBtn">はなしかける</button><button type="button" class="tbtn" id="soundBtn" aria-pressed="false">おと：OFF</button></span>
 <span>© 2025–2026 SHUTO TAKAHASHI All Rights Reserved</span><span>SINCE 2025.03.19</span></footer>
-<div class="talk" id="talk" role="dialog" aria-live="polite" aria-label="会話" hidden><span class="who">SHUTO</span><p id="talkText"></p><div class="opts" id="talkOpts" hidden></div><span class="next" aria-hidden="true">▼</span></div>
+<div class="talk" id="talk" role="dialog" aria-live="polite" aria-label="会話" hidden><span class="who">WANWAN</span><p id="talkText"></p><div class="opts" id="talkOpts" hidden></div><span class="next" aria-hidden="true">▼</span></div>
 </main>
 
 <script>
@@ -467,7 +500,7 @@ document.getElementById('copy').addEventListener('click',()=>{
   let queue=[],typing=null,full="",sound=false,ac=null,onDone=null,choosing=false,afterFn=null;
   function blip(){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=660+Math.random()*80;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.03)}catch(e){}}
   function runAfter(){const f=afterFn;afterFn=null;if(f)f()}
-  function type(line,after){full=line;txt.textContent="";clearInterval(typing);opts.hidden=true;afterFn=after||null;
+  function type(line,after){if(window.__wanLine)window.__wanLine(line);full=line;txt.textContent="";clearInterval(typing);opts.hidden=true;afterFn=after||null;
     if(still){txt.textContent=full;runAfter();return}
     let i=0;typing=setInterval(()=>{txt.textContent=full.slice(0,++i);if(i%2)blip();if(i>=full.length){clearInterval(typing);typing=null;runAfter()}},38)}
   function show(item){
@@ -485,6 +518,7 @@ document.getElementById('copy').addEventListener('click',()=>{
     if(queue.length){show(queue.shift());return}
     talk.hidden=true;const d=onDone;onDone=null;if(d)d()}
   talk.addEventListener('click',advance);
+  window.__talk={react(line){if(choosing)return;talk.hidden=false;type(line)},advance,choosing:()=>choosing};
   addEventListener('keydown',e=>{if(talk.hidden||choosing)return;if(e.key==="Enter"||e.key===" "||e.key==="z"){e.preventDefault();advance()}if(e.key==="Escape"){queue=[];advance()}});
   document.getElementById('soundBtn').addEventListener('click',e=>{sound=!sound;e.currentTarget.textContent="おと："+(sound?"ON":"OFF");e.currentTarget.setAttribute('aria-pressed',String(sound));blip()});
 
@@ -709,6 +743,244 @@ document.getElementById('copy').addEventListener('click',()=>{
   document.addEventListener('click',e=>{const t=e.target.closest('.tap');if(t){e.preventDefault();open(t)}});
   document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tap');if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(t)}});
   addEventListener('hashchange',close);
+})();
+</script>
+<script>
+// わんわん：会話ウィンドウの上に立つ。なでる・耳・首まわし。
+(function(){
+const talk=document.getElementById('talk');if(!talk)return;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAL={H:"#c98a4b",h:"#9c6532",E:"#5a3422",e:"#3f2217",S:"#f3dcc2",s:"#dcbb98",O:"#2b1a12",K:"#140c08",W:"#ffffff",N:"#3a2318",R:"#e9a79a",T:"#ece8e1",t:"#c7bfb3",P:"#3c4250",F:"#7a5338",M:"#ff4fa3"};
+const W=32;
+const mirror=rows=>rows.map(r=>r+[...r].reverse().join(""));
+const patch=(rows,list)=>{const g=rows.map(r=>[...r]);for(const[x,y,c]of list)g[y][x]=c;return g.map(r=>r.join(""))};
+const sym=list=>list.flatMap(([x,y,c])=>[[x,y,c],[W-1-x,y,c]]);
+const box=(x0,y0,x1,y1,c)=>{const o=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)o.push([x,y,c]);return o};
+const half=[
+"................",
+"................",
+"..........OOOOOO",
+"........OOHHHHHH",
+".......OHHHHHHHH",
+"......OHHHHHHHHH",
+".....OHHHHHhHHHH",
+"....OHHHHHhHHHHH",
+"...OEHHHHhHHHHHH",
+"..OEEHHHhHHHHHHH",
+"..OEEHHHHHHHHHhH",
+".OEEEOHHSSHHHSSH",
+".OEEEOHSSSSHSSSS",
+".OEEEOShhhSSSSSS",
+".OEEEOSOOOOSSSSS",
+".OEEEOSKWKKSSSSS",
+".OEEEOSKKKKSSSSS",
+".OEEEOSSKKSSSSSN",
+".OEEEOSRRSSSOSSS",
+".OEEEeOSSSSSSOOO",
+"..OEEeOSSSSSSSSS",
+"..OEEe.OSSSSSSSS",
+"..OEEe.OTTTTOSSS",
+"...OOOOTTTTTTOSS",
+"....OTTTTTTTTTOM",
+"...OTTOTTTTTTTTT",
+"...OTTOTTTTTTTTT",
+"...OTtOTTTTTTTTT",
+"...OSSOTTTTTTTTT",
+"..OTSSOTTTTTTTTT",
+".OTTOOtTTTTTTTTT",
+".OTTTTtTTTTTTTTT",
+".OTTTTTTTTTTTTTT",
+".OtTTTTTTTTTTTTT",
+".OtTTTTTTTTTTTTT",
+"..OtTTTTTTTTTTTT",
+"..OttTTTTTTTTTTT",
+"...OttTTTTTTTTTT",
+"....OOtttTTTTTTT",
+"......OOOttttttt",
+"......OPPOOOOOOO",
+"......OPPPPPPPPP",
+"......OPPPPPPPPP",
+"......OPPPPPPPPO",
+"......OPPPPPPPO.",
+".......OPPPPPO..",
+"......OFFFFFFO..",
+"......OOOOOOOO.."];
+const BASE=mirror(half);
+const EYES=box(7,14,10,17,"S").concat(box(21,14,24,17,"S"));
+const MOUTH=box(12,18,19,21,"S");
+const smile=sym([[12,18,"O"],[13,19,"O"],[14,19,"O"],[15,19,"O"]]);
+const blink=patch(BASE,[...EYES,...sym([[7,16,"O"],[8,16,"O"],[9,16,"O"],[10,16,"O"]])]);
+let laugh=patch(BASE,[...EYES,...MOUTH,...sym([[8,15,"O"],[9,15,"O"],[7,16,"O"],[10,16,"O"],[12,18,"O"],[13,19,"N"],[14,19,"N"],[15,19,"N"],[13,20,"N"],[14,20,"N"],[15,20,"N"],[14,21,"N"],[15,21,"R"]]),[16,21,"R"]]);
+laugh=[...laugh.slice(1),".".repeat(W)];
+const grump=patch(BASE,[...box(7,15,10,15,"h"),...box(21,15,24,15,"h"),...MOUTH,...sym([[13,19,"O"],[14,19,"O"],[15,19,"O"]]),...sym([[7,18,"R"],[8,18,"R"]])]);
+const step=patch(BASE,[...box(6,44,13,47,"."),...box(7,44,13,44,"P"),[6,44,"O"],[14,44,"O"],...box(6,45,13,45,"F"),[5,45,"O"],[14,45,"O"],...box(5,46,13,46,"O")]);
+const FACES={w0:BASE,wb:blink,w1:laugh,w2:grump,ws:step};
+/* ---- 追加の表情 ---- */
+const petFace=patch(BASE,[...EYES,...sym([[8,15,"O"],[9,15,"O"],[7,16,"O"],[10,16,"O"],[7,18,"R"],[8,18,"R"],[9,18,"R"]])]);
+const dizzy=patch(BASE,[...EYES,...MOUTH,...sym([[7,14,"O"],[10,14,"O"],[8,15,"O"],[9,15,"O"],[8,16,"O"],[9,16,"O"],[7,17,"O"],[10,17,"O"],[13,19,"O"],[14,20,"O"],[15,19,"O"]])]);
+FACES.wp=petFace;FACES.wd=dizzy;
+
+/* ---- 手 ---- */
+const HANDS={
+open:[
+"..O.O.O.....",
+".OSOSOSO....",
+".OSOSOSO.O..",
+".OSOSOSOOSO.",
+".OSSSSSSOSO.",
+".OSSSSSSSSO.",
+".OSSSSSSSO..",
+"..OSSSSSSO..",
+"..OSSSSSO...",
+"...OSSSSO...",
+"...OOOOO....",
+"............"],
+point:[
+"..OO........",
+".OSSO.......",
+".OSSO.......",
+".OSSOOO.....",
+".OSSOSSOO...",
+"OOSSOSSOSOO.",
+"OSOSSSSSSSSO",
+"OSSSSSSSSSSO",
+".OSSSSSSSSO.",
+"..OSSSSSSSO.",
+"...OSSSSSO..",
+"....OOOOO..."]};
+const HOT={open:[18,16],point:[7,1]};
+
+const REALHAND="<div class=\"wan-realhand\" id=\"wanRealHand\" hidden><svg viewBox=\"0 0 120 260\" aria-hidden=\"true\">\n<defs>\n<linearGradient id=\"wanfg\" x1=\"0\" x2=\"1\"><stop offset=\"0\" stop-color=\"#b7805f\"/><stop offset=\".3\" stop-color=\"#e2ae8c\"/><stop offset=\".55\" stop-color=\"#f3cdb0\"/><stop offset=\".8\" stop-color=\"#dba383\"/><stop offset=\"1\" stop-color=\"#a9725a\"/></linearGradient>\n<radialGradient id=\"wanpg\" cx=\".42\" cy=\".38\" r=\".7\"><stop offset=\"0\" stop-color=\"#f2c9aa\"/><stop offset=\".6\" stop-color=\"#dca382\"/><stop offset=\"1\" stop-color=\"#a86f55\"/></radialGradient>\n<linearGradient id=\"wanwg\" x1=\"0\" x2=\"1\"><stop offset=\"0\" stop-color=\"#a66f56\"/><stop offset=\".5\" stop-color=\"#d9a283\"/><stop offset=\"1\" stop-color=\"#9c664f\"/></linearGradient>\n<linearGradient id=\"wanng\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbe3d6\"/><stop offset=\"1\" stop-color=\"#e9b9a3\"/></linearGradient>\n<filter id=\"wansd\" x=\"-30%\" y=\"-10%\" width=\"160%\" height=\"130%\"><feGaussianBlur stdDeviation=\"1.2\"/></filter>\n</defs>\n<path d=\"M30 196 L92 196 L100 260 L22 260 Z\" fill=\"url(#wanwg)\"/>\n<path d=\"M18 138 C10 166 14 206 38 222 C62 236 96 228 105 202 C114 176 111 148 100 131 C86 113 38 112 18 138 Z\" fill=\"url(#wanpg)\"/>\n<path d=\"M70 126 C88 122 104 130 106 146\" fill=\"none\" stroke=\"#9e6a52\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>\n<path d=\"M76 152 C92 150 106 158 107 170\" fill=\"none\" stroke=\"#9e6a52\" stroke-width=\"1.4\" stroke-linecap=\"round\" opacity=\".8\"/>\n<path d=\"M76 178 C90 177 103 184 104 194\" fill=\"none\" stroke=\"#9e6a52\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\".7\"/>\n<path d=\"M14 156 C26 142 52 148 64 166 C70 178 62 188 50 185 C38 182 26 176 16 176 Z\" fill=\"url(#wanpg)\" stroke=\"#a46c53\" stroke-width=\"1.2\"/>\n<path d=\"M50 168 C58 166 64 172 62 180 C58 184 50 183 48 176 Z\" fill=\"url(#wanng)\" stroke=\"#c48d76\" stroke-width=\".8\"/>\n<path d=\"M47 132 L47 22 C47 6 73 6 73 22 L73 132 Z\" fill=\"url(#wanfg)\"/>\n<path d=\"M47 132 L47 22 C47 6 73 6 73 22 L73 132\" fill=\"none\" stroke=\"#9e6a52\" stroke-width=\"1.2\"/>\n<path d=\"M51 56 C56 59 64 59 69 56 M52 62 C58 64 63 64 68 62\" fill=\"none\" stroke=\"#a87158\" stroke-width=\"1\" stroke-linecap=\"round\" opacity=\".8\"/>\n<path d=\"M51 94 C56 98 64 98 69 94 M53 100 C58 102 63 102 67 100\" fill=\"none\" stroke=\"#a87158\" stroke-width=\"1\" stroke-linecap=\"round\" opacity=\".7\"/>\n<path d=\"M52 14 C52 9 68 9 68 14 L68 30 C68 34 52 34 52 30 Z\" fill=\"url(#wanng)\" stroke=\"#c9917a\" stroke-width=\".8\"/>\n<path d=\"M55 15 C57 13 60 13 61 14\" stroke=\"#fff\" stroke-width=\"1.4\" stroke-linecap=\"round\" opacity=\".8\" fill=\"none\"/>\n<ellipse cx=\"40\" cy=\"150\" rx=\"10\" ry=\"16\" fill=\"#fff\" opacity=\".12\" filter=\"url(#wansd)\"/>\n</svg></div>";
+
+function paint(svg,g){const h=g.length,w=g[0].length;svg.setAttribute("viewBox",`0 0 ${w} ${h}`);let s="";
+  g.forEach((row,y)=>{[...row].forEach((c,x)=>{if(c!==".")s+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>`})});svg.innerHTML=s}
+const wan=document.createElement('div');wan.className='wan';wan.innerHTML=`<div class="wan-holder" id="wanHolder"><svg class="wan-sprite" id="wanHero" aria-hidden="true"></svg>${REALHAND}</div><div class="wan-dots" id="wanDots" aria-hidden="true"></div>`;
+talk.appendChild(wan);
+const hand=document.createElementNS("http://www.w3.org/2000/svg","svg");hand.setAttribute("class","wan-hand");hand.setAttribute("hidden","");hand.setAttribute("aria-hidden","true");document.body.appendChild(hand);
+const ring=document.createElement('span');ring.className='wan-ring';ring.hidden=true;document.body.appendChild(ring);
+const holder=wan.querySelector('#wanHolder'),hero=wan.querySelector('#wanHero'),realhand=wan.querySelector('#wanRealHand'),dotsEl=wan.querySelector('#wanDots');
+function face(k){paint(hero,FACES[k]);hero.dataset.face=k}
+face("w0");
+let restT=null;function rest(ms){clearTimeout(restT);restT=setTimeout(()=>{if(!spin.on)face("w0")},ms)}
+function hop(){holder.classList.remove("hop");void holder.offsetWidth;holder.classList.add("hop")}
+// 会話の行に合わせて表情を変える
+window.__wanLine=line=>{if(spin.on)return;if(/！|わっはっは|あっはっは/.test(line)){face("w1");hop();rest(2200)}else if(hero.dataset.face!=="wp"&&hero.dataset.face!=="w2")face("w0")};
+if(!still)setInterval(()=>{if(talk.hidden||spin.on||hero.dataset.face!=="w0")return;paint(hero,FACES.wb);setTimeout(()=>{if(hero.dataset.face==="w0")paint(hero,FACES.w0)},150)},3400);
+const cyc=l=>{let i=-1;return()=>l[(i=(i+1)%l.length)]};
+const PET=cyc(["＊ お、なでるか。","＊ ……悪くないな。","＊ あー、そこそこ。そこな。","＊ おまえ、なでるの うまいな。","＊ わっはっは！ くすぐったいって。"]);
+const EAR=cyc(["＊ 耳は さわるなって。","＊ ……ひっぱるなよ？","＊ 耳はな、デリケートなんだよ。","＊ おい。……まあ、いいけど。"]);
+const MISS=cyc(["＊ ……っと。目が まわる。","＊ おしい！ もういっかい。","＊ わっはっは！ 止まっちゃった。"]);
+function react(k,line){if(!window.__talk||window.__talk.choosing())return;face(k);window.__talk.react(line)}
+
+const COLS=32,ROWS=48,NECK=[[7.3,22.2],[24.7,22.2]],PIVOT=[16,22.5];
+let neckR=2.2;
+function cellOf(e){const r=holder.getBoundingClientRect();return[(e.clientX-r.left)/r.width*COLS,(e.clientY-r.top)/r.height*ROWS]}
+function zoneOf(fx,fy){for(const[nx,ny]of NECK)if(Math.hypot(fx-nx,fy-ny)<neckR)return"neck";
+  const x=Math.floor(fx),y=Math.floor(fy);if(x<0||y<0||x>=COLS||y>=ROWS)return null;const c=BASE[y][x];if(c===".")return null;
+  if((c==="E"||c==="e"||c==="O")&&(x<=5||x>=26)&&y>=4&&y<=24)return"ear";return y<=21?"head":"body"}
+let handMode=null;
+function showHand(e,mode){if(mode!==handMode){paint(hand,HANDS[mode]);handMode=mode}const[hx,hy]=HOT[mode];
+  hand.style.transform=`translate(${e.clientX-hx/12*30}px,${e.clientY-hy/12*30}px)`;hand.removeAttribute("hidden")}
+function hideHand(){hand.setAttribute("hidden","");holder.classList.remove("over")}
+// なでる・耳
+let pt={dir:0,run:0,flips:[],last:null},petCool=0,earCool=0,earRun=0;
+function trackPet(e){const now=performance.now();
+  if(pt.last!==null){const dx=e.clientX-pt.last,d=Math.sign(dx);if(d&&d!==pt.dir){if(Math.abs(pt.run)>=8)pt.flips.push(now);pt.dir=d;pt.run=0}pt.run+=dx}
+  pt.last=e.clientX;pt.flips=pt.flips.filter(t=>now-t<1100);
+  if(pt.flips.length>=3){if(now>petCool){react("wp",PET());petCool=now+1800}else face("wp");rest(1400)}}
+function touchEar(force){const now=performance.now();if(now<earCool||(!force&&earRun<20))return;earCool=now+1800;earRun=0;
+  react("w2",EAR());holder.classList.remove("jiggle");void holder.offsetWidth;holder.classList.add("jiggle");rest(1700)}
+// まわす
+const LAY="rotateX(74deg) ";
+const spin={on:false,total:0,count:0,dir:0,lastA:null,back:0,lastGain:0,cx:0,cy:0};let press=null;
+function setDots(n){dotsEl.innerHTML=spin.on?Array.from({length:10},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join(""):""}
+function pivotScreen(){const r=holder.getBoundingClientRect();return[r.left+PIVOT[0]/COLS*r.width,r.top+PIVOT[1]/ROWS*r.height]}
+function startSpin(){spin.on=true;spin.total=0;spin.count=0;spin.dir=0;spin.back=0;spin.lastA=null;spin.lastGain=performance.now();
+  [spin.cx,spin.cy]=pivotScreen();ring.hidden=true;audio();tick(0);hideHand();realhand.hidden=false;wan.classList.add("spinning");
+  hero.style.transformOrigin=`${PIVOT[0]/COLS*100}% ${PIVOT[1]/ROWS*100}%`;
+  holder.classList.add("lay");hero.style.transform=LAY+"rotateZ(0rad)";setTimeout(()=>holder.classList.remove("lay"),360);
+  face("w0");if(window.__talk)window.__talk.react("＊ お？ なにする気だ。");setDots(0)}
+function resetSpin(msg){spin.total=0;spin.count=0;spin.dir=0;spin.back=0;spin.lastA=null;spin.lastGain=performance.now();
+  holder.classList.add("settle");hero.style.transform=LAY+"rotateZ(0rad)";setTimeout(()=>holder.classList.remove("settle"),600);setDots(0);if(msg)react("w2",msg)}
+function endSpin(){if(!spin.on)return;spin.on=false;setDots(0);wan.classList.remove("spinning");
+  holder.classList.add("settle");hero.style.transform="none";realhand.hidden=true;setTimeout(()=>holder.classList.remove("settle"),600);rest(800)}
+function moveSpin(e){const now=performance.now(),dx=e.clientX-spin.cx,dy=e.clientY-spin.cy,a=Math.atan2(dy,dx);
+  if(Math.hypot(dx,dy)<12||spin.lastA===null){spin.lastA=a;return}
+  let d=a-spin.lastA;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;spin.lastA=a;
+  if(!spin.dir){spin.back+=d;if(Math.abs(spin.back)>0.6){spin.dir=Math.sign(spin.back);spin.total=Math.abs(spin.back);spin.back=0}}
+  else{const f=d*spin.dir;if(f>0){spin.total+=f;spin.back=Math.max(0,spin.back-f);spin.lastGain=now}else{spin.back-=f;if(spin.back>0.9){resetSpin(MISS());return}}}
+  hero.style.transform=`${LAY}rotateZ(${spin.total*spin.dir}rad)`;
+  const done=Math.floor(spin.total/(2*Math.PI));
+  if(done>spin.count){spin.count=done;setDots(done);tick(done);
+    if(done===3&&window.__talk)window.__talk.react("＊ おいおいおい。");
+    if(done===6){face("w1");if(window.__talk)window.__talk.react("＊ わっはっは！ まわる、まわる！")}
+    if(done>=10)win()}}
+setInterval(()=>{if(spin.on&&spin.dir&&performance.now()-spin.lastGain>1500)resetSpin(MISS())},250);
+// 音（まわすときだけ。後半5回は ド・ミ・ソ・ド・ミ と上がっていく）
+let ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(_){ac=null}}
+function tone(f,t0,dur,vol,type){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t0);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+dur+.02)}
+const RISE=[523.25,659.25,783.99,1046.5,1318.5];
+function tick(n){if(!ac)return;const t=ac.currentTime;if(n<=5){tone(n?240:180,t,.08,.05,"triangle");return}
+  const f=RISE[n-6];tone(f,t,.5,.16);tone(f*2,t,.25,.05,"triangle");tone(f*1.5,t+.06,.3,.04)}
+function crackle(t0){if(!ac)return;for(let i=0;i<26;i++){const t=t0+Math.random()*.7,len=.02+Math.random()*.03,b=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),d=b.getChannelData(0);
+  for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*(1-j/d.length);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();
+  fl.type="highpass";fl.frequency.value=3000+Math.random()*4000;g.gain.value=.12;s.buffer=b;s.connect(fl).connect(g).connect(ac.destination);s.start(t)}}
+// 成功：閃光 → 一瞬の停止 → 火花と揺れ → 新しい画面
+const flash=document.createElement('div');flash.className='wan-flash';flash.hidden=true;document.body.appendChild(flash);
+const cv=document.createElement('canvas');cv.className='wan-sparks';cv.hidden=true;document.body.appendChild(cv);
+const scene=document.createElement('div');scene.className='wan-scene';scene.hidden=true;scene.setAttribute('role','dialog');scene.setAttribute('aria-label','わんわん');
+scene.innerHTML='<div class="wan-scene-in"><svg class="wan-dizzy" aria-hidden="true"></svg><p class="wan-scene-text"></p><button type="button" class="tbtn wan-back">もどる</button></div>';
+document.body.appendChild(scene);
+function win(){spin.on=false;setDots(10);const[px,py]=pivotScreen();
+  if(ac){const t=ac.currentTime;[1046.5,1318.5,1568,2093].forEach((f,i)=>tone(f,t+.12+i*.05,.9,.1));crackle(t+.12)}
+  if(!still){flash.hidden=false;flash.style.animation="none";void flash.offsetWidth;flash.style.animation=""}
+  setTimeout(()=>{if(!still){document.body.classList.add("wan-shake");sparks(px,py)}
+    setTimeout(()=>{document.body.classList.remove("wan-shake");flash.hidden=true;endSpin();openScene()},still?200:1300)},still?0:90)}
+function sparks(x,y){cv.hidden=false;const dpr=devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
+  let P=[];for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*7;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:40+Math.random()*30,split:Math.random()<.35,col:Math.random()<.25?"#ff4fa3":"#fff"})}
+  let rr=0,fr=0;(function loop(){c.clearRect(0,0,innerWidth,innerHeight);fr++;
+    if(rr<260){rr+=14;c.strokeStyle=`rgba(255,79,163,${1-rr/260})`;c.lineWidth=4;c.beginPath();c.arc(x,y,rr,0,Math.PI*2);c.stroke()}
+    const add=[];for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy=p.vy*.95+.12;p.life--;
+      if(p.split&&p.life<30){p.split=false;for(let k=0;k<3;k++)add.push({x:p.x,y:p.y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:18,split:false,col:p.col})}
+      if(p.life>0&&Math.random()>.15){c.fillStyle=p.col;const s=p.life>20?3:2;c.fillRect(p.x|0,p.y|0,s,s)}}
+    P=P.concat(add).filter(p=>p.life>0);if(P.length&&fr<140)requestAnimationFrame(loop);else{c.clearRect(0,0,innerWidth,innerHeight);cv.hidden=true}})()}
+let sceneTyping=null;
+function openScene(){scene.hidden=false;paint(scene.querySelector('.wan-dizzy'),FACES.wd);const el=scene.querySelector('.wan-scene-text');
+  const L=["＊ ……世界が まわってる。","＊ わっはっは！\n　 おまえ、なかなか やるな。"];let i=0;
+  const ty=t=>{clearInterval(sceneTyping);if(still){el.textContent=t;return}let n=0;el.textContent="";sceneTyping=setInterval(()=>{el.textContent=t.slice(0,++n);if(n>=t.length)clearInterval(sceneTyping)},40)};
+  ty(L[0]);scene.onclick=e=>{if(e.target.closest('.wan-back'))return;i=Math.min(i+1,L.length-1);ty(L[i])};scene.querySelector('.wan-back').focus()}
+scene.querySelector('.wan-back').addEventListener('click',()=>{scene.hidden=true;face("w1");hop();if(window.__talk)window.__talk.react("＊ わっはっは！ まだ まわってる 気がする。");rest(2500)});
+addEventListener('keydown',e=>{if(e.key==="Escape"&&!scene.hidden){e.stopPropagation();scene.querySelector('.wan-back').click()}},true);
+// ポインタ
+holder.addEventListener("pointermove",e=>{
+  if(spin.on){moveSpin(e);return}
+  const[fx,fy]=cellOf(e),z=zoneOf(fx,fy);
+  if(press){if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>(e.pointerType==="mouse"?12:28))cancelPress();else showHand(e,"point");return}
+  if(!z){if(e.pointerType==="mouse")hideHand();return}
+  holder.classList.add("over");showHand(e,z==="neck"?"point":"open");
+  if(z==="head")trackPet(e);else pt.last=null;
+  if(z==="ear"){earRun+=Math.abs(e.movementX||0)+Math.abs(e.movementY||0);touchEar(false)}else earRun=0});
+holder.addEventListener("pointerleave",()=>{if(!spin.on&&!press)hideHand();pt.last=null});
+holder.addEventListener("pointerdown",e=>{e.stopPropagation();neckR=e.pointerType==="mouse"?2.2:3.6;
+  const[fx,fy]=cellOf(e),z=zoneOf(fx,fy);if(!z)return;holder.setPointerCapture(e.pointerId);showHand(e,z==="neck"?"point":"open");
+  if(z==="neck"){press={x:e.clientX,y:e.clientY,t:setTimeout(()=>{press=null;startSpin()},700)};
+    ring.hidden=false;ring.style.left=e.clientX+"px";ring.style.top=e.clientY+"px";
+    ring.animate([{transform:"scale(3)",opacity:0},{transform:"scale(1)",opacity:.9}],{duration:700,fill:"forwards"});return}
+  press={x:e.clientX,y:e.clientY,z,click:true}});
+function cancelPress(){if(press&&press.t)clearTimeout(press.t);press=null;ring.hidden=true}
+holder.addEventListener("pointerup",e=>{e.stopPropagation();
+  if(spin.on){endSpin();if(e.pointerType!=="mouse")hideHand();return}
+  const p=press;cancelPress();
+  if(p&&p.click&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<8){if(p.z==="ear")touchEar(true);else if(window.__talk)window.__talk.advance()}
+  if(e.pointerType!=="mouse")hideHand()});
+holder.addEventListener("click",e=>e.stopPropagation());
+holder.addEventListener("contextmenu",e=>e.preventDefault());
+holder.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
+holder.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+holder.addEventListener("pointercancel",()=>{cancelPress();endSpin();hideHand()});
+new MutationObserver(()=>{if(talk.hidden){cancelPress();endSpin();hideHand()}}).observe(talk,{attributes:true,attributeFilter:["hidden"]});
 })();
 </script>
 
