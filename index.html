@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="髙橋柊斗のホームページ。日記、活動、作品、リンク。">
+<title>髙橋柊斗のホームページ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: cinematic black. Full-bleed hero with slow drifting strands, then a narrow centered column; section titles centered, widely tracked caps over a 【】 Japanese label. Single deliberate dark look. */
+:root{
+  --bg:#050505; --panel:#0e0e0e; --ink:#ededed; --sub:#8a8a8a; --line:#232323; --faint:#151515;
+  --signal:#d9d9d9;
+  --display:"Jost","Helvetica Neue",Arial,sans-serif;
+  --body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+  --mono:"Jost","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.95;letter-spacing:.02em}
+a{color:inherit;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
+a:hover{background-size:100% 1px}
+:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+.mono{font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.28em;text-transform:uppercase}
+
+/* 上部バー */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(5,5,5,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
+.brand{font-family:var(--display);font-weight:500;font-size:13px;letter-spacing:.4em;display:flex;align-items:center;gap:12px;background:none}
+.brand i{width:6px;height:6px;border:1px solid var(--ink);border-radius:50%;display:inline-block}
+nav.main{display:flex;flex-wrap:wrap;gap:4px 26px;margin-left:auto}
+nav.main a{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--sub);padding:2px 0;transition:color .3s,background-size .5s}
+nav.main a[aria-current="page"],nav.main a:hover{color:var(--ink);background-size:100% 1px}
+
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+
+/* ヒーロー（全幅） */
+.hero{position:relative;width:100vw;margin-left:calc(50% - 50vw);min-height:min(78vh,720px);display:grid;place-items:center;text-align:center;overflow:hidden;border-bottom:1px solid var(--line);margin-bottom:96px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,var(--bg) 85%);pointer-events:none}
+.hero-in{position:relative;z-index:1;display:grid;gap:22px;justify-items:center;padding-block:96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 28px;color:var(--sub)}
+.hero h1{margin:0;font-family:var(--display);font-weight:300;font-size:clamp(34px,8vw,84px);line-height:1;letter-spacing:.22em;text-transform:uppercase;margin-right:-.22em}
+.hero h1 span{display:block;font-family:var(--body);font-weight:400;font-size:clamp(14px,2vw,17px);letter-spacing:.8em;margin-top:22px;margin-right:-.8em;color:var(--sub)}
+.hero .motto{font-family:var(--display);font-style:italic;font-weight:300;font-size:16px;letter-spacing:.3em;color:var(--ink)}
+.hero p{margin:0;max-width:30em;color:var(--sub);font-size:13px}
+.scroll{position:absolute;left:50%;bottom:24px;z-index:1;width:1px;height:48px;background:linear-gradient(var(--ink),transparent);transform:translateX(-50%)}
+
+/* セクション見出し（中央） */
+.sh{display:grid;justify-items:center;gap:10px;margin:0 0 48px;text-align:center}
+.sh h2{margin:0;font-family:var(--display);font-weight:300;font-size:clamp(28px,5vw,40px);letter-spacing:.35em;margin-right:-.35em;text-transform:uppercase;line-height:1}
+.sh .ja{font-size:12px;color:var(--sub);letter-spacing:.2em}
+.sh .ja::before{content:"【"}.sh .ja::after{content:"】"}
+.sh .mono{color:var(--sub);background:none}
+.sh a.mono{border:1px solid var(--line);padding:6px 16px;transition:border-color .3s,color .3s}
+.sh a.mono:hover{border-color:var(--ink);color:var(--ink)}
+section.view{display:flex;flex-direction:column;gap:112px;padding-top:0}
+section.view:not([data-view="home"]){padding-top:96px}
+.block{min-width:0}
+
+/* 日記 */
+.tools{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:40px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chips button,.chips a{font-family:var(--mono);font-size:11px;letter-spacing:.2em;background:transparent;color:var(--sub);border:1px solid var(--line);padding:5px 14px;cursor:pointer;transition:all .3s}
+.chips button[aria-pressed="true"]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.chips a:hover,.chips button:hover{border-color:var(--ink);color:var(--ink)}
+.chips button[aria-pressed="true"]:hover{color:var(--bg)}
+.month{font-family:var(--mono);font-size:11px;letter-spacing:.4em;color:var(--sub);padding:40px 0 8px;text-align:center}
+.month:first-child{padding-top:0}
+article.entry{display:grid;grid-template-columns:10em 1fr;gap:6px 32px;padding:28px 0;border-top:1px solid var(--line)}
+.entry .d{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--sub);font-variant-numeric:tabular-nums;padding-top:4px}
+.entry .d b{display:block;font-weight:400;color:var(--ink);font-size:10px;letter-spacing:.3em;margin-top:4px}
+.entry h3{margin:0 0 4px;font-size:16px;font-weight:500}
+.entry p{margin:0;max-width:34em;line-height:2.05;color:#cfcfcf}
+@media (max-width:560px){article.entry{grid-template-columns:1fr}}
+
+/* リスト */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:5.5em 1fr auto;gap:6px 28px;padding:24px 0;border-top:1px solid var(--line);align-items:baseline}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row .y{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--sub);font-variant-numeric:tabular-nums}
+.row h3{margin:0;font-size:16px;font-weight:500;letter-spacing:.06em}
+.row p{margin:6px 0 0;color:var(--sub);font-size:13.5px;max-width:34em}
+.row .k{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--sub);white-space:nowrap}
+.row .k::before{content:"["}.row .k::after{content:"]"}
+.row .go{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--ink)}
+@media (max-width:560px){.row{grid-template-columns:1fr}.row .k{justify-self:start}}
+
+/* プロフィール */
+.facts{display:grid;grid-template-columns:10em 1fr;margin:0}
+.facts dt,.facts dd{padding:16px 0;border-top:1px solid var(--line);margin:0}
+.facts dt{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--sub);padding-top:19px}
+.facts dd{min-width:0;overflow-wrap:anywhere}
+.copy{font-family:var(--mono);font-size:10px;letter-spacing:.24em;background:transparent;color:var(--ink);border:1px solid var(--line);padding:3px 12px;margin-left:12px;cursor:pointer}
+.copy:hover{border-color:var(--ink)}
+@media (max-width:480px){.facts{grid-template-columns:1fr}.facts dd{border-top:0;padding-top:0}}
+
+/* リンク */
+.links{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));border-top:1px solid var(--line)}
+.links a{display:flex;flex-direction:column;gap:4px;padding:22px 0;border-bottom:1px solid var(--line);min-width:0;background:none;transition:padding .4s cubic-bezier(.2,.7,.2,1)}
+.links a:hover{padding-left:10px}
+.links .n{font-family:var(--display);font-size:20px;letter-spacing:.12em;font-weight:300;line-height:1.3}
+.links .u{font-family:var(--mono);font-size:10px;color:var(--sub);letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* サブページ */
+.crumb{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--sub);text-align:center}
+.panel{background:var(--panel);border:1px solid var(--line);padding:28px}
+.panel h3{margin:0 0 8px;font-size:16px;font-weight:500}
+.panel p{margin:0;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.ph{aspect-ratio:16/9;max-width:100%;border:1px solid var(--line);display:grid;place-items:center;color:var(--sub);background:radial-gradient(circle at 50% 50%,#1a1a1a,var(--panel) 70%)}
+.empty{color:var(--sub);font-family:var(--mono);font-size:10px;letter-spacing:.28em}
+ul.plain{margin:0;padding:0;list-style:none}
+ul.plain li{padding:12px 0;border-top:1px solid var(--line)}
+ul.plain small{color:var(--sub);font-size:11px;margin-left:8px}
+
+footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--sub);text-align:center}
+
+/* 動き：表示されたまま始まり、ゆっくり浮かぶ */
+@media (prefers-reduced-motion:no-preference){
+  section.view:not([hidden]) .block,section.view:not([hidden]) .hero-in{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
+  section.view:not([hidden]) .block:nth-of-type(2){animation-delay:.12s}
+  section.view:not([hidden]) .block:nth-of-type(3){animation-delay:.24s}
+  @keyframes rise{from{opacity:.35;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .scroll{animation:drip 2.4s ease-in-out infinite}
+  @keyframes drip{0%{transform:translateX(-50%) scaleY(0);transform-origin:top}45%{transform:translateX(-50%) scaleY(1);transform-origin:top}55%{transform:translateX(-50%) scaleY(1);transform-origin:bottom}100%{transform:translateX(-50%) scaleY(0);transform-origin:bottom}}
+}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#home"><i></i>SHUTO TAKAHASHI</a>
+    <nav class="main" aria-label="メニュー">
+      <a href="#home">HOME</a><a href="#diary">日記</a><a href="#projects">PROJECTS</a><a href="#works">WORKS</a><a href="#links">LINKS</a><a href="#about">管理人</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="view" data-view="home">
+  <div class="hero">
+    <canvas id="strands" aria-hidden="true"></canvas>
+    <div class="hero-in">
+      <div class="meta mono"><span>Updated 2026.12.03</span></div>
+      <h1>Shuto Takahashi<span>髙橋柊斗</span></h1>
+      <div class="motto">Lex loci actus</div>
+      <p>東京大学大学院 総合文化研究科 相関基礎科学系 修士2年。<br>このサイトは、わたしの活動を紹介するものです。</p>
+    </div>
+    <span class="scroll" aria-hidden="true"></span>
+  </div>
+  <div class="block">
+    <div class="sh"><h2>Latest</h2><span class="ja">最近の日記</span><a class="mono" href="#diary" >ALL ENTRIES →</a></div>
+    <div id="latest"></div>
+  </div>
+  <div class="block">
+    <div class="sh"><h2>Projects</h2><span class="ja">いま動いているもの</span><a class="mono" href="#projects" >ALL →</a></div>
+    <div class="rows">
+      <div class="row"><span class="y">2026–</span><div><h3><a href="#bishoku">美食探求</a></h3></div><a class="go" href="#bishoku">OPEN →</a></div>
+      <div class="row"><span class="y">2026–</span><div><h3><a href="#france">フランス語学習 / フランス留学</a></h3></div><a class="go" href="#france">OPEN →</a></div>
+      <div class="row"><span class="y">2024–</span><div><h3><a href="#komaba-gig">KOMABA GIG</a></h3></div><a class="go" href="#komaba-gig">OPEN →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 日記 -->
+<section class="view" data-view="diary" hidden>
+  <div class="block">
+    <div class="sh"><h2>Diary</h2><span class="ja">近況日記</span><span class="mono" id="count"></span></div>
+    <div class="tools">
+      <div class="chips" role="group" aria-label="カテゴリで絞り込む" id="filters"></div>
+      <div class="chips" aria-label="月へ移動" id="months"></div>
+    </div>
+    <div id="diaryList"></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="view" data-view="projects" hidden>
+  <div class="block">
+    <div class="sh"><h2>Projects</h2><span class="ja">活動</span><span class="mono">08 ITEMS</span></div>
+    <div class="rows">
+      <div class="row"><span class="y">2026–</span><div><h3><a href="#bishoku">美食探求</a></h3><p>外でも家でも、食べること・飲むことを探求する。</p></div><a class="go" href="#bishoku">OPEN →</a></div>
+      <div class="row"><span class="y">2026–</span><div><h3><a href="#france">フランス語学習</a></h3><p>試行錯誤しながら、フランスをもっと味わうためのプロジェクト。</p></div><a class="go" href="#france">OPEN →</a></div>
+      <div class="row"><span class="y">2024–</span><div><h3><a href="#komaba-gig">KOMABA GIG</a></h3><p>東京大学のキャンパスで開く音楽イベント。主催と出演。</p></div><a class="go" href="#komaba-gig">OPEN →</a></div>
+      <div class="row"><span class="y">2024</span><div><h3><a href="https://note.com/gazamonologue" target="_blank" rel="noopener">ガザ・モノローグ</a></h3><p>このプロジェクトをささやかに手伝いました。</p></div><span class="k">EXTERNAL</span></div>
+      <div class="row"><span class="y">2023–</span><div><h3>DJ出演</h3></div><span class="k">準備中</span></div>
+      <div class="row"><span class="y">2021–</span><div><h3>読書会</h3></div><span class="k">準備中</span></div>
+      <div class="row"><span class="y">—</span><div><h3>Legendre を読む</h3><p>ピエール・ルジャンドルを読み、部分的に訳す。まずは『L'avant dernier des jours』から。</p></div><span class="k">READING</span></div>
+      <div class="row"><span class="y">—</span><div><h3>Lebensztejn を読む</h3><p>ジャン＝クロード・レーベンシュテインを読み、部分的に訳す。まずは『Manières de table』から。</p></div><span class="k">READING</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- KOMABA GIG -->
+<section class="view" data-view="komaba-gig" hidden>
+  <div class="crumb"><a href="#projects">PROJECTS</a> / KOMABA GIG</div>
+  <div class="block">
+    <div class="sh"><h2>Komaba Gig</h2><span class="ja">駒場の音楽イベント</span><span class="mono">2 VOLS</span></div>
+    <div class="grid2">
+      <div class="panel"><div class="ph mono">FLYER / PHOTO</div><p class="mono" style="margin-top:12px;color:var(--signal)">2023.03</p><h3>KOMABA GIG vol.1</h3></div>
+      <div class="panel"><div class="ph mono">FLYER / PHOTO</div><p class="mono" style="margin-top:12px;color:var(--signal)">2024.04</p><h3>KOMABA GIG vol.2</h3></div>
+    </div>
+  </div>
+</section>
+
+<!-- フランス -->
+<section class="view" data-view="france" hidden>
+  <div class="crumb"><a href="#projects">PROJECTS</a> / フランス留学</div>
+  <div class="block">
+    <div class="sh"><h2>France</h2><span class="ja">フランス留学</span></div>
+    <div class="panel"><h3>戦略</h3><p class="empty">COMING SOON</p></div>
+  </div>
+</section>
+
+<!-- 美食探求 -->
+<section class="view" data-view="bishoku" hidden>
+  <div class="crumb"><a href="#projects">PROJECTS</a> / 美食探求</div>
+  <div class="block">
+    <div class="sh"><h2>Gourmet</h2><span class="ja">美食探求</span><span class="mono">4 FILES</span></div>
+    <p style="margin:0 0 20px;color:var(--sub);max-width:38em">主食（0次会）と、酒・肴（n次会、n≧1）の二本立て。それぞれ外食編と自炊編に分けて記録します。</p>
+    <div class="grid2">
+      <div class="panel">
+        <p class="mono" style="color:var(--signal);margin-bottom:4px">FILE 01 — 0次会</p><h3>主食</h3>
+        <p style="font-size:13px">ご飯もの、パン類、麺類、肉・魚などの定食、粉もの、その他</p>
+        <ul class="plain" style="margin-top:14px">
+          <li><b>【外食編】</b><br>味噌クリームパスタ<small>開成館（郡山）</small></li>
+          <li><b>【自炊編】</b><br><span class="empty">NO ENTRIES YET</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <p class="mono" style="color:var(--signal);margin-bottom:4px">FILE 02 — n次会</p><h3>酒・肴</h3>
+        <p style="font-size:13px">ビール、日本酒、ウイスキー、ワイン、カクテル、その他、肴</p>
+        <ul class="plain" style="margin-top:14px">
+          <li><b>【外食編】</b><br><span class="empty">NO ENTRIES YET</span></li>
+          <li><b>【自炊編】</b><br><span class="empty">NO ENTRIES YET</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <p class="mono" style="color:var(--signal);margin-bottom:4px">FILE 03</p><h3>【殿堂入り】食材・調味料・食器リスト</h3>
+        <ul class="plain" style="margin-top:14px">
+          <li><b>【常備品リスト】</b><br><span class="empty">NO ENTRIES YET</span></li>
+          <li><b>【試したいものリスト】</b><br>酒粕<small>船尾瀧酒造 — イオンモール日の出 食の駅？</small></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <p class="mono" style="color:var(--signal);margin-bottom:4px">FILE 04</p><h3>本を喰らう</h3>
+        <p style="font-size:13px">よく食べ、よく飲み、よく読む。</p>
+        <ul class="plain" style="margin-top:14px">
+          <li>檀一雄『完本 檀流クッキング』<small>2016</small></li>
+          <li>北大路魯山人『魯山人の美食手帖』<small>2008</small></li>
+          <li>内田百閒『御馳走帖』<small>1996</small></li>
+          <li>四方田犬彦『ラブレーの子供たち』<small>2005</small></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKS -->
+<section class="view" data-view="works" hidden>
+  <div class="block">
+    <div class="sh"><h2>Works</h2><span class="ja">書いたもの・関わったもの</span><span class="mono">10 ITEMS</span></div>
+    <div class="rows">
+      <div class="row"><span class="y">2026</span><div><h3><a href="https://sites.google.com/view/enmokushoji" target="_blank" rel="noopener">『よこっとび 02』</a></h3><p>2026年秋の東京文フリで頒布予定。</p></div><span class="k">ZINE</span></div>
+      <div class="row"><span class="y">2025</span><div><h3><a href="https://www.newtonpress.co.jp/separate/back_biology/mook_251006_1.html" target="_blank" rel="noopener">『Newton別冊 新・生命論』</a></h3><p>生命とは何かを探る科学者たちについての記事。</p></div><span class="k">記事</span></div>
+      <div class="row"><span class="y">2025</span><div><h3><a href="https://sites.google.com/view/enmokushoji" target="_blank" rel="noopener">『よこっとび 01』</a></h3><p>ひとつのお題で書く掌編エッセイ集。創刊号のお題はうさぎ。</p></div><span class="k">ZINE</span></div>
+      <div class="row"><span class="y">2024</span><div><h3><a href="https://books-lighthouse.com/publishing/todaigakuhi/" target="_blank" rel="noopener">『東大の学費値上げから考えるZINE』</a></h3><p>校正と、2本の執筆。</p></div><span class="k">ZINE</span></div>
+      <div class="row"><span class="y">2023</span><div><h3><a href="https://communication.booth.pm/items/5250479" target="_blank" rel="noopener">『コミュニカシオン 第二号』</a></h3><p>論考1本、インタビューと書き起こし1本、評1本。校正も。</p></div><span class="k">寄稿</span></div>
+      <div class="row"><span class="y">2023</span><div><h3><a href="https://communication.booth.pm/items/4927886" target="_blank" rel="noopener">『コミュニカシオン 創刊号』</a></h3><p>論考1本、書評3本、寄稿者への短評4本、座談会1本。校正も。</p></div><span class="k">寄稿</span></div>
+      <div class="row"><span class="y">2023</span><div><h3><a href="https://brutshits.bandcamp.com/track/actus-asiat-cosh-everlasting-rusted-lust" target="_blank" rel="noopener">everlasting rusted lust</a></h3><p>作曲と作詞に協力。</p></div><span class="k">音楽</span></div>
+      <div class="row"><span class="y">2022</span><div><h3><a href="https://x.com/tashitenken/status/1591083046878707713" target="_blank" rel="noopener">『多視點 第二号』</a></h3><p>論考「ツァラトゥストラの露」。ニーチェの「露」のイメージをバシュラールから読む。</p></div><span class="k">寄稿</span></div>
+      <div class="row"><span class="y">2022</span><div><h3><a href="https://twicomi.com/manga/UT_Manga_Club/1557692414663741442" target="_blank" rel="noopener">『スカラベサクレ87』</a></h3><p>東大まんがくらぶの部誌に漫画「罪-花」。</p></div><span class="k">漫画</span></div>
+      <div class="row"><span class="y">2019</span><div><h3>『ふうせん』</h3><p>学校の小説コンクールに出した小説。</p></div><span class="k">小説</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LINKS -->
+<section class="view" data-view="links" hidden>
+  <div class="block">
+    <div class="sh"><h2>Links</h2><span class="ja">外部リンク</span><span class="mono">05 ITEMS</span></div>
+    <ul class="links">
+      <li><a href="https://researchmap.jp/shuto_takahashi" target="_blank" rel="noopener"><span class="n">researchmap</span><span class="u">researchmap.jp/shuto_takahashi</span></a></li>
+      <li><a href="https://note.com/shuto__takahashi" target="_blank" rel="noopener"><span class="n">note</span><span class="u">note.com/shuto__takahashi</span></a></li>
+      <li><a href="https://sizu.me/shutotakahashi" target="_blank" rel="noopener"><span class="n">しずかなインターネット</span><span class="u">sizu.me/shutotakahashi</span></a></li>
+      <li><a href="https://bookmeter.com/users/1299986" target="_blank" rel="noopener"><span class="n">読書メーター</span><span class="u">bookmeter.com/users/1299986</span></a></li>
+      <li><a href="https://filmarks.com/users/actus4" target="_blank" rel="noopener"><span class="n">Filmarks</span><span class="u">filmarks.com/users/actus4</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 管理人 -->
+<section class="view" data-view="about" hidden>
+  <div class="block">
+    <div class="sh"><h2>Profile</h2><span class="ja">管理人</span></div>
+    <dl class="facts">
+      <dt>NAME</dt><dd>髙橋柊斗（たかはし しゅうと）</dd>
+      <dt>BORN</dt><dd>2003</dd>
+      <dt>AFFILIATION</dt><dd>東京大学大学院 総合文化研究科 相関基礎科学系 修士2年</dd>
+      <dt>CONTACT</dt><dd><span id="addr">s.takahashi.q.b [at] gmail.com</span><button type="button" class="copy" id="copy">COPY</button><span class="mono" id="copied" hidden style="margin-left:8px;color:var(--signal)">COPIED</span></dd>
+    </dl>
+  </div>
+</section>
+
+<footer class="mono"><span>© 2025–2026 SHUTO TAKAHASHI All Rights Reserved</span><span>SINCE 2025.03.19</span></footer>
+</main>
+
+<script>
+// 日記データ（Googleサイトの原文）
+const DIARY=[
+ {d:"2026/06/23",w:"火",c:"日常",b:"一か月弱、本当に忙しかった。修論の中間発表、就活、空手の試験等々に追い込まれていた。これからあと8か月ほど、学生生活を駆け抜けるぞ！！！！！"},
+ {d:"2026/04/01",w:"水",c:"研究",b:"修士二年に進級した。研究室の学生が総勢5名に増えて、なんだかたのしい気持ちになる。修士一年を振り返り、研究計画を改めて練り直し、無理やりだけれどもひと区切りつけた。あと一年分頑張ろう。"},
+ {d:"2026/03/25",w:"水",c:"日常",b:"なんか風邪っぽい。季節の変わり目はいつもこうだ。季節風邪を一発で治す――あるいは事前に防ぐ――食べ物や飲み物等があればなぁ。さておき、今日は大学で卒業式があったようだ。美しく着こなした晴れ姿のA後輩をみて晴れやかな気持ちになる一方で、もう日常的には会えなくなってしまうI先輩やY先輩の後ろ姿を見送ると、やはりすこしさみしい気持ちがした。彼らとの喫煙所での不定期な邂逅が、色のない無機質な研究生活に潤いを与えてくれていたのを、改めて実感するのだった。"},
+ {d:"2026/03/13",w:"金",c:"研究",b:"今年度ラスト学会。無事に発表を終え、今度は{{若手奨励賞|https://molbot.org/ja/event-categories/annual-conference/9-molbot2026}}を受賞できた。やはり私の研究はキャッチーで良いのだろう。しかし、昨日は飲みすぎた……。13時頃までは大量の水分やスープを摂取しつつくねくねすることしかできなかった。"},
+ {d:"2026/03/09",w:"月",c:"読書",b:"ひたすらに根本美作子の論考・エッセイを読みまくった。彼女の『眠りと文学』、そしてピエール・パシェ『母の前で』に早急にあたりたいが、さすがに試験勉強が……と思ったところで、表象文化論学会の第四回パネルディスカッションの報告のリンクを見つけた。登壇者全員に対しての、きびしいけれどもしかしハッキリとした指南のことばを目にして、まったく関係のないわたしがうろたえてしまった。敬礼。さておき、「あくがれいずる」は素敵な文章だった。"},
+ {d:"2026/03/04",w:"水",c:"研究",b:"どうにか今年度ラストの学会発表へ向けての調整を終えた。ただ、ぶっちゃけ、本当に有難いこととはいえ、准教授三人とベテラン三人の前で、実験の進捗を報告する会が週一でありながら、他のことも並行して……というのは、大変にしんどい。はやく、何も気にせずに呑みたいものだ。可及的速やかに。"},
+ {d:"2026/02/13",w:"金",c:"研究",b:"令和七年度分析イノベーション交流会で学生ポスター発表をしてきた。そもそも発表者が7人とあまりにも少なかったが……　{{最優秀賞|https://bunseki-innovation.net/R7_meeting.html}}を受賞した。初めてのアカデミア関連での受賞。うれしかった。こういう比較的小さなイベントでは、受賞しないよりは、受賞した方がよい。"},
+ {d:"2026/01/21",w:"水",c:"日常",b:"今後の人生設計がようやく見えた。この一年間ほど、常にそのことについて悩み続けていた（思春期 vol.3）が、やりたいことが全てできるような、そんな進路が見えた。１．理系修士号取得。２．大手就職。３．子育て。４．フランス滞在。５．文系修士号・博士号取得。６．文系でのアカデミックポストへの着任 etc...　これらすべてを、趣味にも時間を割きつつこなせるような、そんな環境を作り上げられそう――当然、膨大な時間がかかるけれども――で、心の底からウキウキしている。"},
+ {d:"2025/03/19",w:"水",c:"サイト",b:"ホームページを開設しました。名刺に固定リンクを記載し、各方面へ配ってしまえ、と、企んでいます。"}
+];
+function entryHTML(e){
+  const body=e.b.replace(/\{\{(.+?)\|(.+?)\}\}/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return `<article class="entry" data-c="${e.c}"><div class="d">${e.d}(${e.w})<b>${e.c}</b></div><div><p>${body}</p></div></article>`;
+}
+document.getElementById('latest').innerHTML=DIARY.slice(0,3).map(entryHTML).join("");
+function renderDiary(f){
+  let html="",cur="",n=0;
+  DIARY.forEach(e=>{if(f!=="all"&&e.c!==f)return;const m=e.d.slice(0,7);
+    if(m!==cur){cur=m;html+=`<div class="month" id="m${m.replace('/','')}">${m.replace('/','.')}</div>`}html+=entryHTML(e);n++});
+  document.getElementById('diaryList').innerHTML=html;
+  document.getElementById('count').textContent=String(n).padStart(2,"0")+" ENTRIES";
+}
+const cats=["all",...new Set(DIARY.map(e=>e.c))];
+const fEl=document.getElementById('filters');
+fEl.innerHTML=cats.map(c=>`<button type="button" data-f="${c}" aria-pressed="${c==='all'}">${c==='all'?'ALL':c}</button>`).join("");
+fEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  fEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderDiary(b.dataset.f);buildMonths()});
+function buildMonths(){
+  const ms=[...document.querySelectorAll('#diaryList .month')];
+  document.getElementById('months').innerHTML=ms.map(m=>`<button type="button" data-to="${m.id}">${m.textContent}</button>`).join("");
+}
+document.getElementById('months').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)document.getElementById(b.dataset.to).scrollIntoView({behavior:'smooth',block:'start'})});
+renderDiary("all");buildMonths();
+
+// 表示切り替え（#home など）
+const views=[...document.querySelectorAll('section.view')];
+const parent={"komaba-gig":"projects","france":"projects","bishoku":"projects"};
+function route(){
+  const h=location.hash.slice(1);const v=views.some(s=>s.dataset.view===h)?h:"home";
+  views.forEach(s=>s.hidden=s.dataset.view!==v);
+  document.querySelectorAll('nav.main a').forEach(a=>{const t=a.getAttribute('href').slice(1);
+    if(t===v||t===parent[v])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+
+// メールアドレスのコピー
+document.getElementById('copy').addEventListener('click',()=>{
+  const ok=document.getElementById('copied');
+  const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('addr'));const s=getSelection();s.removeAllRanges();s.addRange(r)};
+  try{navigator.clipboard.writeText('s.takahashi.q.b@gmail.com').then(()=>{ok.hidden=false;setTimeout(()=>ok.hidden=true,1500)},sel)}catch(e){sel()}
+});
+// ヒーローの糸（点と点がゆっくりつながる）
+(function(){
+  const cv=document.getElementById('strands');if(!cv)return;const cx=cv.getContext('2d');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W,H,pts=[];
+  function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+    const n=Math.round(Math.min(90,W*H/14000));pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18}));}
+  function draw(){cx.clearRect(0,0,W,H);const L=130;
+    for(let i=0;i<pts.length;i++){const a=pts[i];
+      for(let j=i+1;j<pts.length;j++){const b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+        if(d<L){cx.strokeStyle=`rgba(237,237,237,${(1-d/L)*.22})`;cx.lineWidth=.6;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+      cx.fillStyle='rgba(237,237,237,.55)';cx.fillRect(a.x-.75,a.y-.75,1.5,1.5)}}
+  function step(){pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1});draw();if(!still)requestAnimationFrame(step)}
+  size();addEventListener('resize',()=>{size();if(still)draw()});step();
+})();
+</script>
+
+</body>
+</html>
