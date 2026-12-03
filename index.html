@@ -619,6 +619,7 @@ document.getElementById('copy').addEventListener('click',()=>{
     if(F.fl>0){cx.fillStyle=`rgba(255,255,255,${F.fl*F.fl})`;cx.fillRect(0,0,W,H)}}
 
   // 瓦割りの助っ人たち（5〜8枚目）。D=全体の長さ、T=瓦が割れる瞬間。ty=割る瓦の上端。
+  const helpers=()=>{let r=rec;try{r=Object.assign({},rec,JSON.parse(localStorage.getItem("plays")||"{}"))}catch(e){}return ["hold","rabbit","balloon","kanpai"].every(k=>r[k])};
   const N=9,KW=n=>Math.max(.03,.16*Math.pow(.72,n)), KY=i=>78-i*6;
   const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
   function bunny(cx,x,y,c){cx.fillStyle=c;cx.fillRect(x,y+4,12,8);cx.fillRect(x+8,y,4,6);cx.fillRect(x+3,y-6,2,8);cx.fillRect(x+6,y-5,2,7);cx.fillRect(x-2,y+6,3,3);cx.fillStyle="#000";cx.fillRect(x+9,y+2,1,1)}
@@ -667,7 +668,7 @@ document.getElementById('copy').addEventListener('click',()=>{
 
   const GAMES={
     // タイミング：左右にゆれる印が、まんなかに来た瞬間に押す。わるたびに速く、狭くなる。9枚でクリア。
-    // ほかの4つを クリアしてから やると、5〜8枚目は 助っ人が わりに来る。
+    // ほかの4つを クリアしてから やると、4枚わった あと 5〜8枚目は 助っ人が 続けて わりに来る。
     karate:{
       init:g=>{g.ph="ready";g.n=0;g.x=0;g.dir=1},
       down:g=>{
@@ -675,16 +676,15 @@ document.getElementById('copy').addEventListener('click',()=>{
         if(g.ph!=="swing")return;
         const w=KW(g.n),off=Math.abs(g.x-.5);
         if(off<w/2){const no=g.n+1,perfect=off<w/7;beep(220,.12);
-          if(no>=5&&no<=8&&["hold","rabbit","balloon","kanpai"].every(k=>rec[k])){g.ph="cut";g.cut={no,t:0,hit:false};return}
-          g.n++;g.ph="hit";g.pt=0;burst(g,160,KY(N-g.n),perfect?1:.45+g.n*.06);
+                    g.n++;g.ph="hit";g.pt=0;burst(g,160,KY(N-g.n),perfect?1:.45+g.n*.06);
           if(g.n>=N){g.ph="clear";g.pt=0;g.fin=0}}
         else{g.ph="miss";g.pt=0;beep(90,.2)}},
       step:(g,dt)=>{
         if(g.ph==="swing"){g.x+=g.dir*dt*(.9+g.n*.35);if(g.x>1){g.x=1;g.dir=-1}if(g.x<0){g.x=0;g.dir=1}}
-        if(g.ph==="hit"&&(g.pt+=dt)>.55)g.ph="swing";
+        if(g.ph==="hit"&&(g.pt+=dt)>.55){if(g.n===4&&helpers())g.ph="cut",g.cut={no:5,t:0,hit:false};else g.ph="swing"}
         if(g.ph==="cut"){const c=g.cut,C=CUT[c.no];c.t+=dt;
           if(!c.hit&&c.t>=C.T){c.hit=true;g.n++;burst(g,160,KY(N-g.n),1);if(C.boom)C.boom(g)}
-          if(c.t>=C.D){g.ph="swing";g.x=0;g.dir=1}}
+          if(c.t>=C.D){if(g.n<8)g.cut={no:g.n+1,t:0,hit:false};else{g.ph="swing";g.x=0;g.dir=1}}}
         if(g.ph==="clear"){g.pt+=dt;
           if(g.fin<4&&g.pt>g.fin*.28){burst(g,R(60,260),R(20,70),1);g.fin++}
           if(g.pt>2.2){g.ph="over";rec.karateBest=N;save();window.__played('karate');say(["＊ 瓦を "+N+"枚 わった！","＊ 押忍。"])}}
