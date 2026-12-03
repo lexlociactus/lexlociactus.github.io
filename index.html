@@ -7,12 +7,14 @@
 <title>髙橋柊斗のホームページ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
 /* Layout: cinematic black. Full-bleed hero with slow drifting strands, then a narrow centered column; section titles centered, widely tracked caps over a 【】 Japanese label. Single deliberate dark look. */
 :root{
   --bg:#050505; --panel:#0e0e0e; --ink:#ededed; --sub:#8a8a8a; --line:#232323; --faint:#151515;
   --signal:#d9d9d9;
+  --mag:#ff4fa3;        /* ほんの少しのマゼンタ */
+  --pixel:"DotGothic16","Zen Kaku Gothic New",monospace;
   --display:"Jost","Helvetica Neue",Arial,sans-serif;
   --body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
   --mono:"Jost","Helvetica Neue",Arial,sans-serif;
@@ -22,9 +24,10 @@
 [hidden]{display:none!important}
 html,body{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.95;letter-spacing:.02em}
-a{color:inherit;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
+a{color:inherit;text-decoration:none;background:linear-gradient(var(--mag),var(--mag)) 0 100%/0 1px no-repeat;transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
 a:hover{background-size:100% 1px}
-:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+:focus-visible{outline:1px solid var(--mag);outline-offset:4px}
+::selection{background:var(--mag);color:#fff}
 .mono{font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.28em;text-transform:uppercase}
 
 /* 上部バー */
@@ -67,7 +70,7 @@ section.view:not([data-view="home"]){padding-top:96px}
 .tools{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:40px}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .chips button,.chips a{font-family:var(--mono);font-size:11px;letter-spacing:.2em;background:transparent;color:var(--sub);border:1px solid var(--line);padding:5px 14px;cursor:pointer;transition:all .3s}
-.chips button[aria-pressed="true"]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.chips button[aria-pressed="true"]{color:var(--bg);background:var(--ink);border-color:var(--ink);box-shadow:0 2px 0 var(--mag)}
 .chips a:hover,.chips button:hover{border-color:var(--ink);color:var(--ink)}
 .chips button[aria-pressed="true"]:hover{color:var(--bg)}
 .month{font-family:var(--mono);font-size:11px;letter-spacing:.4em;color:var(--sub);padding:40px 0 8px;text-align:center}
@@ -121,6 +124,31 @@ ul.plain small{color:var(--sub);font-size:11px;margin-left:8px}
 
 footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--sub);text-align:center}
 
+/* マゼンタの小さな印 */
+.sh h2::after{content:"";display:block;width:6px;height:6px;margin:16px auto 0;background:var(--mag);transform:rotate(45deg)}
+.entry .d b::before{content:"● ";color:var(--mag);font-size:7px;vertical-align:2px}
+.hero .motto{color:var(--mag)}
+
+/* きらりと光るもの */
+.glint{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer;color:var(--mag);font-size:12px;line-height:1;vertical-align:middle;opacity:.55;transition:opacity .3s,transform .3s}
+.glint:hover,.glint:focus-visible{opacity:1;transform:scale(1.4) rotate(15deg)}
+.glint[data-found="true"]{opacity:.18;cursor:default;transform:none}
+.hero .glint{position:absolute;right:16%;bottom:20%;z-index:2}
+@media (prefers-reduced-motion:no-preference){.glint:not([data-found="true"]){animation:twinkle 2.6s ease-in-out infinite}@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.9}}}
+.found{display:inline-flex;gap:6px;align-items:center}
+.found i{font-style:normal;color:var(--line)}
+.found i.on{color:var(--mag)}
+
+/* 会話ウィンドウ */
+.talk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;width:min(560px,calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+  background:#000;color:#fff;border:3px double #fff;border-radius:10px;padding:16px 20px 14px;font-family:var(--pixel);font-size:16px;line-height:1.9;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 1px #000,0 12px 40px rgba(0,0,0,.6)}
+.talk p{margin:0;min-height:3.8em;white-space:pre-wrap}
+.talk .next{position:absolute;right:14px;bottom:8px;color:var(--mag);font-size:12px}
+@media (prefers-reduced-motion:no-preference){.talk .next{animation:bob .8s steps(2) infinite}@keyframes bob{50%{transform:translateY(3px)}}}
+.talk .who{position:absolute;top:-13px;left:16px;background:#000;padding:0 8px;font-size:12px;color:var(--mag)}
+.tbtn{font-family:var(--pixel);font-size:12px;letter-spacing:.06em;background:none;color:var(--sub);border:1px solid var(--line);padding:3px 10px;cursor:pointer}
+.tbtn:hover{color:var(--ink);border-color:var(--mag)}
+
 /* 動き：表示されたまま始まり、ゆっくり浮かぶ */
 @media (prefers-reduced-motion:no-preference){
   section.view:not([hidden]) .block,section.view:not([hidden]) .hero-in{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
@@ -155,6 +183,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
       <div class="motto">Lex loci actus</div>
       <p>東京大学大学院 総合文化研究科 相関基礎科学系 修士2年。<br>このサイトは、わたしの活動を紹介するものです。</p>
     </div>
+    <button type="button" class="glint" data-g="1" aria-label="きらりと光るもの">✦</button>
     <span class="scroll" aria-hidden="true"></span>
   </div>
   <div class="block">
@@ -174,7 +203,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 <!-- 日記 -->
 <section class="view" data-view="diary" hidden>
   <div class="block">
-    <div class="sh"><h2>Diary</h2><span class="ja">近況日記</span><span class="mono" id="count"></span></div>
+    <div class="sh"><h2>Diary</h2><span class="ja">近況日記</span><span class="mono" id="count"></span><button type="button" class="glint" data-g="2" aria-label="きらりと光るもの">✦</button></div>
     <div class="tools">
       <div class="chips" role="group" aria-label="カテゴリで絞り込む" id="filters"></div>
       <div class="chips" aria-label="月へ移動" id="months"></div>
@@ -245,7 +274,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
         </ul>
       </div>
       <div class="panel">
-        <p class="mono" style="color:var(--signal);margin-bottom:4px">FILE 03</p><h3>【殿堂入り】食材・調味料・食器リスト</h3>
+        <p class="mono" style="color:var(--signal);margin-bottom:4px">FILE 03</p><h3>【殿堂入り】食材・調味料・食器リスト <button type="button" class="glint" data-g="3" aria-label="きらりと光るもの">✦</button></h3>
         <ul class="plain" style="margin-top:14px">
           <li><b>【常備品リスト】</b><br><span class="empty">NO ENTRIES YET</span></li>
           <li><b>【試したいものリスト】</b><br>酒粕<small>船尾瀧酒造 — イオンモール日の出 食の駅？</small></li>
@@ -268,7 +297,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 <!-- WORKS -->
 <section class="view" data-view="works" hidden>
   <div class="block">
-    <div class="sh"><h2>Works</h2><span class="ja">書いたもの・関わったもの</span><span class="mono">10 ITEMS</span></div>
+    <div class="sh"><h2>Works</h2><span class="ja">書いたもの・関わったもの</span><span class="mono">10 ITEMS</span><button type="button" class="glint" data-g="4" aria-label="きらりと光るもの">✦</button></div>
     <div class="rows">
       <div class="row"><span class="y">2026</span><div><h3><a href="https://sites.google.com/view/enmokushoji" target="_blank" rel="noopener">『よこっとび 02』</a></h3><p>2026年秋の東京文フリで頒布予定。</p></div><span class="k">ZINE</span></div>
       <div class="row"><span class="y">2025</span><div><h3><a href="https://www.newtonpress.co.jp/separate/back_biology/mook_251006_1.html" target="_blank" rel="noopener">『Newton別冊 新・生命論』</a></h3><p>生命とは何かを探る科学者たちについての記事。</p></div><span class="k">記事</span></div>
@@ -287,7 +316,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 <!-- LINKS -->
 <section class="view" data-view="links" hidden>
   <div class="block">
-    <div class="sh"><h2>Links</h2><span class="ja">外部リンク</span><span class="mono">05 ITEMS</span></div>
+    <div class="sh"><h2>Links</h2><span class="ja">外部リンク</span><span class="mono">05 ITEMS</span><button type="button" class="glint" data-g="5" aria-label="きらりと光るもの">✦</button></div>
     <ul class="links">
       <li><a href="https://researchmap.jp/shuto_takahashi" target="_blank" rel="noopener"><span class="n">researchmap</span><span class="u">researchmap.jp/shuto_takahashi</span></a></li>
       <li><a href="https://note.com/shuto__takahashi" target="_blank" rel="noopener"><span class="n">note</span><span class="u">note.com/shuto__takahashi</span></a></li>
@@ -311,7 +340,10 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
   </div>
 </section>
 
-<footer class="mono"><span>© 2025–2026 SHUTO TAKAHASHI All Rights Reserved</span><span>SINCE 2025.03.19</span></footer>
+<footer class="mono"><span class="found" aria-live="polite">FOUND <span id="foundDots"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span></span>
+<span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="tbtn" id="talkBtn">はなしかける</button><button type="button" class="tbtn" id="soundBtn" aria-pressed="false">おと：OFF</button></span>
+<span>© 2025–2026 SHUTO TAKAHASHI All Rights Reserved</span><span>SINCE 2025.03.19</span></footer>
+<div class="talk" id="talk" role="dialog" aria-live="polite" aria-label="会話" hidden><span class="who">SHUTO</span><p id="talkText"></p><span class="next" aria-hidden="true">▼</span></div>
 </main>
 
 <script>
@@ -373,16 +405,65 @@ document.getElementById('copy').addEventListener('click',()=>{
 (function(){
   const cv=document.getElementById('strands');if(!cv)return;const cx=cv.getContext('2d');
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W,H,pts=[];
+  let W,H,pts=[],mx=-999,my=-999;
+  const hero=cv.parentElement;
+  hero.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;if(still)draw()});
+  hero.addEventListener("pointerleave",()=>{mx=my=-999;if(still)draw()});
   function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
     const n=Math.round(Math.min(90,W*H/14000));pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18}));}
   function draw(){cx.clearRect(0,0,W,H);const L=130;
     for(let i=0;i<pts.length;i++){const a=pts[i];
       for(let j=i+1;j<pts.length;j++){const b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
         if(d<L){cx.strokeStyle=`rgba(237,237,237,${(1-d/L)*.22})`;cx.lineWidth=.6;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
-      cx.fillStyle='rgba(237,237,237,.55)';cx.fillRect(a.x-.75,a.y-.75,1.5,1.5)}}
+      const md=Math.hypot(a.x-mx,a.y-my);
+      if(md<170){cx.strokeStyle=`rgba(255,79,163,${(1-md/170)*.6})`;cx.lineWidth=.8;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(mx,my);cx.stroke()}
+      cx.fillStyle=md<170?'rgba(255,79,163,.9)':'rgba(237,237,237,.55)';cx.fillRect(a.x-.75,a.y-.75,1.5,1.5)}}
   function step(){pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1});draw();if(!still)requestAnimationFrame(step)}
   size();addEventListener('resize',()=>{size();if(still)draw()});step();
+})();
+// 会話と、きらりと光るもの
+(function(){
+  const talk=document.getElementById('talk'),txt=document.getElementById('talkText');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let queue=[],typing=null,full="",sound=false,ac=null,onDone=null;
+  function blip(){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=660+Math.random()*80;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.03)}catch(e){}}
+  function show(line){full=line;txt.textContent="";clearInterval(typing);
+    if(still){txt.textContent=full;return}
+    let i=0;typing=setInterval(()=>{txt.textContent=full.slice(0,++i);if(i%2)blip();if(i>=full.length){clearInterval(typing);typing=null}},38)}
+  function say(lines,done){queue=lines.slice();onDone=done||null;talk.hidden=false;show(queue.shift())}
+  function advance(){
+    if(typing){clearInterval(typing);typing=null;txt.textContent=full;return}
+    if(queue.length){show(queue.shift());return}
+    talk.hidden=true;const d=onDone;onDone=null;if(d)d()}
+  talk.addEventListener('click',advance);
+  addEventListener('keydown',e=>{if(talk.hidden)return;if(e.key==="Enter"||e.key===" "||e.key==="z"){e.preventDefault();advance()}if(e.key==="Escape"){queue=[];advance()}});
+  document.getElementById('soundBtn').addEventListener('click',e=>{sound=!sound;e.currentTarget.textContent="おと："+(sound?"ON":"OFF");e.currentTarget.setAttribute('aria-pressed',String(sound));blip()});
+
+  const LINES={
+    hello:["＊ ようこそ。\n　 ここは 髙橋柊斗の ホームページ。","＊ 日記や つくったものが\n　 しまってある。","＊ ところどころに きらりと光るものが\n　 落ちているらしい。 ぜんぶで 5つ。"],
+    talk:["＊ いまは 修士2年。\n　 駒場の研究室で 実験の毎日。","＊ ひまがあれば 本を読んで、\n　 おいしいものを たべている。"],
+    1:["＊ 星のかけらを みつけた！","＊ よく見ると 点と点が\n　 糸で つながっている。"],
+    2:["＊ くしゃくしゃの メモを みつけた！","＊ 「可及的速やかに 呑みたい」と\n　 書いてある。"],
+    3:["＊ 酒粕の においがする……。","＊ まだ 試していないらしい。"],
+    4:["＊ 古い原稿を みつけた！","＊ 2019年の 小説『ふうせん』だ。\n　 すこし はずかしそうに している。"],
+    5:["＊ しおりを みつけた！","＊ 読書メーターの あいだに\n　 はさまっていた。"],
+    all:["＊ 5つ ぜんぶ みつけた！","＊ ここまで 読んでくれて\n　 ありがとう。","＊ よかったら 感想を\n　 メールで おくってね。"]
+  };
+  let found=new Set();
+  try{found=new Set(JSON.parse(localStorage.getItem('glints')||'[]'))}catch(e){}
+  function paint(){
+    document.querySelectorAll('.glint').forEach(g=>{const f=found.has(g.dataset.g);g.dataset.found=String(f);g.setAttribute('aria-label',f?'みつけたもの':'きらりと光るもの')});
+    document.querySelectorAll('#foundDots i').forEach((d,i)=>d.classList.toggle('on',i<found.size));
+  }
+  document.querySelectorAll('.glint').forEach(g=>g.addEventListener('click',()=>{
+    const k=g.dataset.g;if(found.has(k)){say(["＊ もう ひろったものだ。"]);return}
+    found.add(k);try{localStorage.setItem('glints',JSON.stringify([...found]))}catch(e){}paint();
+    say(LINES[k],found.size===5?()=>say(LINES.all):null);
+  }));
+  document.getElementById('talkBtn').addEventListener('click',()=>say(LINES.talk));
+  paint();
+  let seen=false;try{seen=sessionStorage.getItem('hello')==="1";sessionStorage.setItem('hello',"1")}catch(e){}
+  if(!seen&&(location.hash===""||location.hash==="#home"))setTimeout(()=>say(LINES.hello),900);
 })();
 </script>
 
