@@ -154,6 +154,18 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 .tbtn{font-family:var(--pixel);font-size:12px;letter-spacing:.06em;background:none;color:var(--sub);border:1px solid var(--line);padding:3px 10px;cursor:pointer}
 .tbtn:hover{color:var(--ink);border-color:var(--mag)}
 
+/* ワンボタンの遊び場（言葉に触れると開く） */
+.tap{cursor:pointer;background:linear-gradient(var(--mag),var(--mag)) 0 100%/0 1px no-repeat;transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
+.tap:hover,.tap:focus-visible{background-size:100% 1px}
+.tap:focus-visible{outline:none}
+.hero{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.play{position:relative;margin:14px 0 30px;border:1px solid var(--line);background:#000;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;max-width:100%}
+.play:focus-visible{outline:1px solid var(--mag);outline-offset:3px}
+.play canvas{display:block;width:100%;height:auto;aspect-ratio:320/96;image-rendering:pixelated}
+.play .x{position:absolute;top:4px;right:6px;background:none;border:0;color:var(--sub);font-family:var(--pixel);font-size:13px;cursor:pointer;padding:2px 6px;line-height:1}
+.play .x:hover{color:var(--mag)}
+.panel .play{margin:16px 0 0}
+
 /* 動き：表示されたまま始まり、ゆっくり浮かぶ */
 @media (prefers-reduced-motion:no-preference){
   section.view:not([hidden]) .block,section.view:not([hidden]) .hero-in{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
@@ -271,7 +283,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
         </ul>
       </div>
       <div class="panel">
-        <p class="mono" style="color:var(--signal);margin-bottom:4px">FILE 02 — n次会</p><h3>酒・肴</h3>
+        <p class="mono" style="color:var(--signal);margin-bottom:4px">FILE 02 — n次会</p><h3><span class="tap" data-play="kanpai" role="button" tabindex="0">酒</span>・肴</h3>
         <p style="font-size:13px">ビール、日本酒、ウイスキー、ワイン、カクテル、その他、肴</p>
         <ul class="plain" style="margin-top:14px">
           <li><b>【外食編】</b><br><span class="empty">NO ENTRIES YET</span></li>
@@ -306,14 +318,14 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
     <div class="rows">
       <div class="row"><span class="y">2026</span><div><h3><a href="https://sites.google.com/view/enmokushoji" target="_blank" rel="noopener">『よこっとび 02』</a></h3><p>2026年秋の東京文フリで頒布予定。</p></div><span class="k">ZINE</span></div>
       <div class="row"><span class="y">2025</span><div><h3><a href="https://www.newtonpress.co.jp/separate/back_biology/mook_251006_1.html" target="_blank" rel="noopener">『Newton別冊 新・生命論』</a></h3><p>生命とは何かを探る科学者たちについての記事。</p></div><span class="k">記事</span></div>
-      <div class="row"><span class="y">2025</span><div><h3><a href="https://sites.google.com/view/enmokushoji" target="_blank" rel="noopener">『よこっとび 01』</a></h3><p>ひとつのお題で書く掌編エッセイ集。創刊号のお題はうさぎ。</p></div><span class="k">ZINE</span></div>
+      <div class="row"><span class="y">2025</span><div><h3><a href="https://sites.google.com/view/enmokushoji" target="_blank" rel="noopener">『よこっとび 01』</a></h3><p>ひとつのお題で書く掌編エッセイ集。創刊号のお題は<span class="tap" data-play="rabbit" role="button" tabindex="0">うさぎ</span>。</p></div><span class="k">ZINE</span></div>
       <div class="row"><span class="y">2024</span><div><h3><a href="https://books-lighthouse.com/publishing/todaigakuhi/" target="_blank" rel="noopener">『東大の学費値上げから考えるZINE』</a></h3><p>校正と、2本の執筆。</p></div><span class="k">ZINE</span></div>
       <div class="row"><span class="y">2023</span><div><h3><a href="https://communication.booth.pm/items/5250479" target="_blank" rel="noopener">『コミュニカシオン 第二号』</a></h3><p>論考1本、インタビューと書き起こし1本、評1本。校正も。</p></div><span class="k">寄稿</span></div>
       <div class="row"><span class="y">2023</span><div><h3><a href="https://communication.booth.pm/items/4927886" target="_blank" rel="noopener">『コミュニカシオン 創刊号』</a></h3><p>論考1本、書評3本、寄稿者への短評4本、座談会1本。校正も。</p></div><span class="k">寄稿</span></div>
       <div class="row"><span class="y">2023</span><div><h3><a href="https://brutshits.bandcamp.com/track/actus-asiat-cosh-everlasting-rusted-lust" target="_blank" rel="noopener">everlasting rusted lust</a></h3><p>作曲と作詞に協力。</p></div><span class="k">音楽</span></div>
       <div class="row"><span class="y">2022</span><div><h3><a href="https://x.com/tashitenken/status/1591083046878707713" target="_blank" rel="noopener">『多視點 第二号』</a></h3><p>論考「ツァラトゥストラの露」。ニーチェの「露」のイメージをバシュラールから読む。</p></div><span class="k">寄稿</span></div>
       <div class="row"><span class="y">2022</span><div><h3><a href="https://twicomi.com/manga/UT_Manga_Club/1557692414663741442" target="_blank" rel="noopener">『スカラベサクレ87』</a></h3><p>東大まんがくらぶの部誌に漫画「罪-花」。</p></div><span class="k">漫画</span></div>
-      <div class="row"><span class="y">2019</span><div><h3>『ふうせん』</h3><p>学校の小説コンクールに出した小説。</p></div><span class="k">小説</span></div>
+      <div class="row"><span class="y">2019</span><div><h3>『<span class="tap" data-play="balloon" role="button" tabindex="0">ふうせん</span>』</h3><p>学校の小説コンクールに出した小説。</p></div><span class="k">小説</span></div>
     </div>
   </div>
 </section>
@@ -354,7 +366,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 <script>
 // 日記データ（Googleサイトの原文）
 const DIARY=[
- {d:"2026/06/23",w:"火",c:"日常",b:"一か月弱、本当に忙しかった。修論の中間発表、就活、空手の試験等々に追い込まれていた。これからあと8か月ほど、学生生活を駆け抜けるぞ！！！！！"},
+ {d:"2026/06/23",w:"火",c:"日常",b:"一か月弱、本当に忙しかった。修論の中間発表、就活、[[空手|karate]]の試験等々に追い込まれていた。これからあと8か月ほど、学生生活を駆け抜けるぞ！！！！！"},
  {d:"2026/04/01",w:"水",c:"研究",b:"修士二年に進級した。研究室の学生が総勢5名に増えて、なんだかたのしい気持ちになる。修士一年を振り返り、研究計画を改めて練り直し、無理やりだけれどもひと区切りつけた。あと一年分頑張ろう。"},
  {d:"2026/03/25",w:"水",c:"日常",b:"なんか風邪っぽい。季節の変わり目はいつもこうだ。季節風邪を一発で治す――あるいは事前に防ぐ――食べ物や飲み物等があればなぁ。さておき、今日は大学で卒業式があったようだ。美しく着こなした晴れ姿のA後輩をみて晴れやかな気持ちになる一方で、もう日常的には会えなくなってしまうI先輩やY先輩の後ろ姿を見送ると、やはりすこしさみしい気持ちがした。彼らとの喫煙所での不定期な邂逅が、色のない無機質な研究生活に潤いを与えてくれていたのを、改めて実感するのだった。"},
  {d:"2026/03/13",w:"金",c:"研究",b:"今年度ラスト学会。無事に発表を終え、今度は{{若手奨励賞|https://molbot.org/ja/event-categories/annual-conference/9-molbot2026}}を受賞できた。やはり私の研究はキャッチーで良いのだろう。しかし、昨日は飲みすぎた……。13時頃までは大量の水分やスープを摂取しつつくねくねすることしかできなかった。"},
@@ -365,7 +377,7 @@ const DIARY=[
  {d:"2025/03/19",w:"水",c:"サイト",b:"ホームページを開設しました。名刺に固定リンクを記載し、各方面へ配ってしまえ、と、企んでいます。"}
 ];
 function entryHTML(e){
-  const body=e.b.replace(/\{\{(.+?)\|(.+?)\}\}/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const body=e.b.replace(/\{\{(.+?)\|(.+?)\}\}/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\[\[(.+?)\|(.+?)\]\]/g,'<span class="tap" data-play="$2" role="button" tabindex="0">$1</span>');
   return `<article class="entry" data-c="${e.c}"><div class="d">${e.d}(${e.w})<b>${e.c}</b></div><div><p>${body}</p></div></article>`;
 }
 document.getElementById('latest').innerHTML=DIARY.slice(0,3).map(entryHTML).join("");
@@ -413,7 +425,7 @@ document.getElementById('copy').addEventListener('click',()=>{
   let W,H,pts=[],mx=-999,my=-999;
   const hero=cv.parentElement;
   hero.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;if(still)draw()});
-  hero.addEventListener("pointerleave",()=>{mx=my=-999;if(still)draw()});
+  hero.addEventListener("pointerleave",()=>{if(holding)return;mx=my=-999;if(still)draw()});
   function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
     const n=Math.round(Math.min(90,W*H/14000));pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18}));}
   function draw(){cx.clearRect(0,0,W,H);const L=130;
@@ -421,10 +433,32 @@ document.getElementById('copy').addEventListener('click',()=>{
       for(let j=i+1;j<pts.length;j++){const b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
         if(d<L){cx.strokeStyle=`rgba(237,237,237,${(1-d/L)*.22})`;cx.lineWidth=.6;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
       const md=Math.hypot(a.x-mx,a.y-my);
-      if(md<170){cx.strokeStyle=`rgba(255,79,163,${(1-md/170)*.6})`;cx.lineWidth=.8;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(mx,my);cx.stroke()}
-      cx.fillStyle=md<170?'rgba(255,79,163,.9)':'rgba(237,237,237,.55)';cx.fillRect(a.x-.75,a.y-.75,1.5,1.5)}}
-  function step(){pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1});draw();if(!still)requestAnimationFrame(step)}
-  size();addEventListener('resize',()=>{size();if(still)draw()});step();
+      if(md<R){cx.strokeStyle=`rgba(255,79,163,${(1-md/R)*.6})`;cx.lineWidth=.8;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(mx,my);cx.stroke()}
+      cx.fillStyle=md<R?'rgba(255,79,163,.9)':'rgba(237,237,237,.55)';cx.fillRect(a.x-.75,a.y-.75,1.5,1.5)}}
+  function step(){
+    // 長押し：押しているあいだ、点が指先に集まってくる。じゅうぶん集まると、むすばれて、ほどける。
+    if(holding){hold+=1/60;const k=Math.min(hold/HOLD,1);R=170+260*k;
+      pts.forEach(p=>{p.x+=(mx-p.x)*(.003+.06*k*k*k);p.y+=(my-p.y)*(.003+.06*k*k*k)});
+      if(hold>=HOLD){holding=false;knot=1;R=170;
+        for(let i=0;i<120;i++){const a=Math.random()*Math.PI*2,v=1+Math.random()*7;sparks.push({x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:30+Math.random()*50,c:Math.random()<.5?'#ff4fa3':'#fff',d:4+Math.random()*6})}if(window.__beep){window.__beep(1400,.04);for(let i=0;i<12;i++)setTimeout(()=>window.__beep(1800+Math.random()*1500,.012),80+i*30)}
+        pts.forEach(p=>{const a=Math.random()*Math.PI*2,v=2+Math.random()*6;p.bx=Math.cos(a)*v;p.by=Math.sin(a)*v});
+        knots++;if(window.__played)window.__played('hold');
+        if(window.__say)setTimeout(()=>window.__say(knots===1?["＊ 糸が ひとつに むすばれた。","＊ ……すぐ ほどけた。"]:["＊ また むすばれた。"]),500)}}
+    else R+=(170-R)*.08;
+    pts.forEach(p=>{p.x+=p.vx+(p.bx||0);p.y+=p.vy+(p.by||0);p.bx=(p.bx||0)*.95;p.by=(p.by||0)*.95;
+      if(p.x<0){p.x=0;p.vx=Math.abs(p.vx);p.bx=Math.abs(p.bx||0)}if(p.x>W){p.x=W;p.vx=-Math.abs(p.vx);p.bx=-Math.abs(p.bx||0)}
+      if(p.y<0){p.y=0;p.vy=Math.abs(p.vy);p.by=Math.abs(p.by||0)}if(p.y>H){p.y=H;p.vy=-Math.abs(p.vy);p.by=-Math.abs(p.by||0)}});
+    draw();
+    sparks.forEach(p=>{if(p.d>0){p.d--;return}p.x+=p.vx;p.y+=p.vy;p.vx*=.96;p.vy=p.vy*.96+.06;p.l--;if(Math.random()<.25)return;cx.fillStyle=p.c;const z=p.l>30?3:p.l>12?2:1;cx.fillRect(p.x,p.y,z,z)});sparks=sparks.filter(p=>p.l>0);
+    if(knot>.8){const gr=cx.createRadialGradient(kx,ky,0,kx,ky,420*(1.2-knot));gr.addColorStop(0,`rgba(255,255,255,${(knot-.8)*5})`);gr.addColorStop(.3,`rgba(255,79,163,${(knot-.8)*2.5})`);gr.addColorStop(1,'rgba(255,79,163,0)');cx.fillStyle=gr;cx.fillRect(0,0,W,H)}
+    if(knot>0){cx.strokeStyle=`rgba(255,79,163,${knot})`;cx.lineWidth=1;cx.beginPath();cx.arc(kx,ky,(1-knot)*220+4,0,Math.PI*2);cx.stroke();knot-=.02}
+    if(!still)requestAnimationFrame(step)}
+  let hold=0,holding=false,R=170,knot=0,knots=0,kx=0,ky=0,sparks=[];const HOLD=2.6;
+  hero.addEventListener('pointerdown',e=>{if(still||e.button>0||e.target.closest('button,a'))return;const r=cv.getBoundingClientRect();mx=kx=e.clientX-r.left;my=ky=e.clientY-r.top;holding=true;hold=0});
+  hero.addEventListener('pointermove',e=>{if(holding){kx=mx;ky=my}});
+  ['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{holding=false}));
+  hero.addEventListener('contextmenu',e=>{if(holding)e.preventDefault()});
+  size();addEventListener('resize',()=>{size();if(still)draw()});addEventListener('hashchange',()=>setTimeout(()=>{if(!W||!H){size();if(still)draw()}},0));step();
 })();
 // 会話と、きらりと光るもの
 (function(){
@@ -498,8 +532,183 @@ document.getElementById('copy').addEventListener('click',()=>{
     say(GLINT[k],found.size===5?()=>say(GLINT.all):null);
   }));
   paint();
+  window.__say=say;window.__talking=()=>!talk.hidden;window.__beep=(f,d)=>{if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.05))}catch(e){}};
   let seen=false;try{seen=sessionStorage.getItem('hello')==="1";sessionStorage.setItem('hello',"1")}catch(e){}
   if(!seen&&(location.hash===""||location.hash==="#home"))setTimeout(()=>say(["＊ ようこそ。"]),900);
+})();
+// ワンボタンの遊び：ことばに触れると、その下に小さな遊び場がひらく。押す・離す だけで遊ぶ。
+(function(){
+  const W=320,H=96,MAG="#ff4fa3",INK="#ededed",SUB="#5a5a5a";
+  const say=(l)=>window.__say&&window.__say(l), beep=(f,d)=>window.__beep&&window.__beep(f,d);
+  let rec={};try{rec=JSON.parse(localStorage.getItem('plays')||'{}')}catch(e){}
+  function save(){try{localStorage.setItem('plays',JSON.stringify(rec))}catch(e){}}
+  window.__played=function(k){if(rec[k])return;rec[k]=1;save();
+    if(["hold","karate","rabbit","balloon","kanpai"].every(x=>rec[x]))setTimeout(()=>say(["＊ ……ひととおり あそんだね。","＊ ボタンひとつで\n　 けっこう いろいろ できる。"]),2600)};
+  const txt=(cx,t,x,y,c,al,sz)=>{cx.fillStyle=c||INK;cx.font=(sz||12)+'px "DotGothic16",monospace';cx.textAlign=al||"left";cx.textBaseline="middle";cx.fillText(t,x,y)};
+  const blink=(cx,g)=>{if(Math.floor(g.t*2)%2===0)txt(cx,"▼",W-12,H-10,MAG,"center",9)};
+  const R=(a,b)=>a+Math.random()*(b-a);
+
+  // 演出：成功の瞬間は、でかい光 → ひと呼吸 止まる → こまかな火花が バチバチっと散る。
+  function burst(g,x,y,p){p=p||1;g.fx=g.fx||{sp:[],fl:0,sh:0,stop:0,glow:[]};const F=g.fx;
+    F.fl=Math.min(1,.55+.45*p);F.sh=Math.max(F.sh,3+5*p);F.stop=.05+.06*p;F.glow.push({x,y,r:6,R:60+90*p,a:1});
+    const n=Math.round(26+46*p);
+    for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=R(50,260)*(.6+.7*p);
+      F.sp.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-R(0,40),l:R(.35,.9)*(.8+.4*p),c:Math.random()<.45?MAG:"#fff",d:R(0,.08),split:Math.random()<.25*p})}
+    if(window.__beep){beep(1400,.03);for(let i=0;i<6+6*p;i++)setTimeout(()=>beep(R(1800,3200),.012),60+i*R(18,40))}
+    if(navigator.vibrate)try{navigator.vibrate(p>.7?[30,20,15]:15)}catch(e){}}
+  function fxStep(g,dt){const F=g.fx;if(!F)return;F.fl=Math.max(0,F.fl-dt*4.5);F.sh=Math.max(0,F.sh-dt*28);
+    F.glow.forEach(o=>{o.r+=(o.R-o.r)*Math.min(1,dt*14);o.a-=dt*3.2});F.glow=F.glow.filter(o=>o.a>0);
+    const add=[];F.sp.forEach(s=>{if(s.d>0){s.d-=dt;return}s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=1-dt*2.2;s.vy=s.vy*(1-dt*2.2)+dt*120;s.l-=dt;
+      if(s.split&&s.l<.25){s.split=false;for(let k=0;k<5;k++){const a=Math.random()*Math.PI*2,v=R(30,80);add.push({x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:R(.12,.3),c:"#fff",d:0})}}});
+    F.sp=F.sp.concat(add).filter(s=>s.l>0)}
+  function fxDraw(g,cx){const F=g.fx;if(!F)return;
+    F.glow.forEach(o=>{const gr=cx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);gr.addColorStop(0,`rgba(255,255,255,${o.a})`);gr.addColorStop(.35,`rgba(255,79,163,${o.a*.55})`);gr.addColorStop(1,"rgba(255,79,163,0)");cx.fillStyle=gr;cx.fillRect(0,0,W,H)});
+    F.sp.forEach(s=>{if(s.d>0||Math.random()<.22)return;cx.fillStyle=s.c;const z=s.l>.5?2:1;cx.fillRect(Math.round(s.x),Math.round(s.y),z,z);
+      if(s.l>.4){cx.globalAlpha=.4;cx.fillRect(Math.round(s.x-s.vx*.02),Math.round(s.y-s.vy*.02),1,1);cx.globalAlpha=1}});
+    if(F.fl>0){cx.fillStyle=`rgba(255,255,255,${F.fl*F.fl})`;cx.fillRect(0,0,W,H)}}
+
+  const GAMES={
+    // タイミング：左右にゆれる印が、まんなかに来た瞬間に押す。わるたびに速く、狭くなる。
+    karate:{
+      init:g=>{g.ph="ready";g.n=0;g.x=0;g.dir=1},
+      down:g=>{
+        if(g.ph==="ready"||g.ph==="over"){g.ph="swing";g.n=0;g.x=0;g.dir=1;return}
+        if(g.ph!=="swing")return;
+        const w=.16*Math.pow(.72,g.n);
+        const off=Math.abs(g.x-.5);if(off<w/2){g.n++;g.ph="hit";g.pt=0;beep(220,.12);const perfect=off<w/7;burst(g,160,60-(8-g.n)*7,perfect?1:.45+g.n*.06);if(perfect)g.perf=(g.perf||0)+1}else{g.ph="miss";g.pt=0;beep(90,.2)}},
+      step:(g,dt)=>{
+        if(g.ph==="swing"){g.x+=g.dir*dt*(.9+g.n*.35);if(g.x>1){g.x=1;g.dir=-1}if(g.x<0){g.x=0;g.dir=1}}
+        if(g.ph==="hit"&&(g.pt+=dt)>.55)g.ph="swing";
+        if(g.ph==="miss"&&(g.pt+=dt)>.6){g.ph="over";const b=rec.karateBest||0;if(g.n>b){rec.karateBest=g.n;save()}
+          if(g.n>0)window.__played('karate');
+          say(g.n===0?["＊ いたい。"]:g.n>=5?["＊ 瓦を "+g.n+"枚 わった。","＊ 押忍。"]:["＊ 瓦を "+g.n+"枚 わった。"])}},
+      draw:(g,cx)=>{
+        const w=.16*Math.pow(.72,g.n),L=40,Wd=240,by=78;
+        // 積んだ瓦（右）
+        const top=g.ph==="hit"?Math.min(g.pt*3,1):0;
+        for(let i=0;i<8;i++){const y=60-i*7;const broken=i>=8-g.n;cx.fillStyle=broken?"#2a2a2a":INK;cx.fillRect(130,y,60,4);
+          if(broken){cx.fillStyle="#000";cx.fillRect(158+((i*7)%5),y,2,4)}}
+        cx.fillStyle="#2a2a2a";cx.fillRect(126,64,4,8);cx.fillRect(190,64,4,8);
+        if(g.ph==="hit"){cx.fillStyle=MAG;cx.fillRect(158,60-(8-g.n)*7-4-top*6,4,4+top*6)}
+        // ゆれる印
+        cx.fillStyle=SUB;cx.fillRect(L,by,Wd,1);
+        cx.fillStyle=MAG;cx.fillRect(L+Wd*(.5-w/2),by-3,Math.max(2,Wd*w),7);
+        cx.fillStyle=g.ph==="miss"?SUB:INK;cx.fillRect(L+Wd*g.x-1,by-8,3,17);
+        if(g.ph==="ready")blink(cx,g);
+        if(g.ph==="over"||g.n)txt(cx,g.n+" 枚",12,12,INK);
+        if(rec.karateBest)txt(cx,"BEST "+rec.karateBest,W-10,12,SUB,"right",9)}
+    },
+    // 押す・離す：押しているあいだ うさぎは跳んでいる。石は跳んでよけ、枝は降りてよける。
+    rabbit:{
+      init:g=>{g.ph="ready";g.y=0;g.obs=[];g.sp=70;g.n=0;g.next=80;g.on=false},
+      down:g=>{g.on=true;if(g.ph==="ready"||g.ph==="over"){GAMES.rabbit.init(g);g.on=true;g.ph="run"}},
+      up:g=>{g.on=false},
+      step:(g,dt)=>{
+        g.y+=((g.on?1:0)-g.y)*Math.min(1,dt*16);
+        if(g.ph!=="run")return;
+        g.sp=70+g.n*4;g.next-=g.sp*dt;
+        if(g.next<=0){g.obs.push({x:W+8,k:Math.random()<.5?"low":"high"});g.next=R(60,120)*(1+g.n*.01)}
+        g.obs.forEach(o=>o.x-=g.sp*dt);
+        for(const o of g.obs){
+          if(!o.done&&o.x<34){o.done=true;g.n++;beep(520+g.n*6,.03);burst(g,42,o.k==="low"?72:38,g.n%10===0?1:.12)}
+          if(o.x>34&&o.x<52){const up=g.y>.5;if((o.k==="low"&&!up)||(o.k==="high"&&up)){g.ph="over";beep(90,.25);
+            const b=rec.rabbitBest||0;if(g.n>b){rec.rabbitBest=g.n;save()}if(g.n>=10)window.__played('rabbit');
+            say(g.n<10?["＊ うさぎが ころんだ。"]:["＊ "+g.n+"回 よこっとびした。"]);break}}}
+        g.obs=g.obs.filter(o=>o.x>-20)},
+      draw:(g,cx)=>{
+        const gy=80;cx.fillStyle=SUB;cx.fillRect(0,gy,W,1);
+        g.obs.forEach(o=>{cx.fillStyle=INK;if(o.k==="low")cx.fillRect(o.x,gy-8,8,8);else{cx.fillRect(o.x,0,3,40);cx.fillRect(o.x-6,36,15,4)}});
+        // うさぎ（ドット）
+        const ry=gy-14-g.y*34,x=36,c=g.ph==="over"?SUB:INK;cx.fillStyle=c;
+        cx.fillRect(x,ry+4,12,8);cx.fillRect(x+8,ry,4,6);cx.fillRect(x+3,ry-6,2,8);cx.fillRect(x+6,ry-5,2,7);
+        cx.fillRect(x-2,ry+6,3,3);cx.fillStyle="#000";cx.fillRect(x+9,ry+2,1,1);
+        if(g.y<.3){cx.fillStyle=c;cx.fillRect(x+1,ry+12,3,2);cx.fillRect(x+8,ry+12,3,2)}
+        if(g.ph==="run"&&g.y>.5){cx.fillStyle=MAG;cx.fillRect(x+4,gy-2,4,1)}
+        if(g.ph==="ready")blink(cx,g);
+        if(g.ph!=="ready")txt(cx,String(g.n),12,12,INK);
+        if(rec.rabbitBest)txt(cx,"BEST "+rec.rabbitBest,W-10,12,SUB,"right",9)}
+    },
+    // 連射：押すたびに ふくらむ。手を止めると しぼむ。
+    balloon:{
+      init:g=>{g.ph="ready";g.s=0;g.idle=0;g.time=0},
+      down:g=>{
+        if(g.ph==="over"){GAMES.balloon.init(g);return}
+        if(g.ph==="ready"){g.ph="blow";g.time=0}
+        if(g.ph==="blow"){g.s+=5.5;g.idle=0;beep(300+g.s*4,.02);
+          if(g.s>=100){g.ph="pop";g.pt=0;beep(60,.3);burst(g,W/2,40,1)}}},
+      step:(g,dt)=>{
+        if(g.ph==="blow"){g.time+=dt;g.s=Math.max(0,g.s-dt*(12+g.s*.14));g.idle+=dt;if(g.s<=0&&g.idle>1.2)g.ph="ready"}
+        if(g.ph==="pop"&&(g.pt+=dt)>.9){g.ph="over";const t=g.time.toFixed(2);
+          if(!rec.balloonBest||g.time<rec.balloonBest){rec.balloonBest=+t;save()}window.__played('balloon');
+          say(["＊ パン！","＊ "+t+"秒で われた。"])}},
+      draw:(g,cx)=>{
+        const cxp=W/2,base=78;
+        if(g.ph==="pop"||g.ph==="over"){
+          if(g.ph==="pop"){const k=g.pt;cx.fillStyle=MAG;for(let i=0;i<14;i++){const a=i/14*Math.PI*2;cx.fillRect(cxp+Math.cos(a)*(10+k*60),44+Math.sin(a)*(8+k*36),3,3)}txt(cx,"パン",cxp,44,INK,"center",16)}
+          cx.fillStyle=SUB;cx.fillRect(cxp,62,1,base-62);
+          if(g.ph==="over")txt(cx,g.time.toFixed(2)+" 秒",12,12,INK)}
+        else{const r=4+g.s*.32,cy=base-20-r;cx.fillStyle=INK;
+          for(let y=-r;y<=r;y+=2){const w=Math.sqrt(Math.max(0,r*r-y*y))*0.86;cx.fillRect(Math.round(cxp-w),Math.round(cy+y*1.08),Math.round(w*2),3)}
+          cx.fillStyle="#000";cx.fillRect(cxp-r*.45,cy-r*.5,2,2);
+          cx.fillStyle=g.s>80?MAG:INK;cx.fillRect(cxp-2,cy+r*1.08,4,3);
+          cx.fillStyle=SUB;cx.fillRect(cxp,cy+r*1.08+3,1,base-(cy+r*1.08+3))}
+        if(g.ph==="ready")blink(cx,g);
+        if(rec.balloonBest)txt(cx,"BEST "+rec.balloonBest.toFixed(2),W-10,12,SUB,"right",9)}
+    },
+    // 早押し：注がれた瞬間に押す。早すぎても だめ。
+    kanpai:{
+      init:g=>{g.ph="ready";g.fill=0},
+      down:g=>{
+        if(g.ph==="ready"||g.ph==="over"){g.ph="wait";g.fill=0;g.wait=R(1.4,4.2);g.pt=0;return}
+        if(g.ph==="wait"){g.ph="over";g.early=true;beep(90,.2);say(["＊ まだ 注いでいない。"]);return}
+        if(g.ph==="go"){g.ms=Math.round(g.pt*1000);g.early=false;g.ph="over";beep(880,.06);burst(g,W/2,40,g.ms<200?1:g.ms<300?.7:.35);
+          if(!rec.kanpaiBest||g.ms<rec.kanpaiBest){rec.kanpaiBest=g.ms;save()}window.__played('kanpai');
+          say(g.ms<250?["＊ かんぱい！","＊ 可及的速やかに。\n　 "+(g.ms/1000).toFixed(3)+"秒。"]:["＊ かんぱい！","＊ "+(g.ms/1000).toFixed(3)+"秒。"])}},
+      step:(g,dt)=>{
+        if(g.ph==="wait"){g.pt+=dt;if(g.pt>=g.wait){g.ph="go";g.pt=0;g.fill=1;beep(660,.04)}}
+        else if(g.ph==="go")g.pt+=dt},
+      draw:(g,cx)=>{
+        const x=W/2-14,y=26,w=28,h=46;
+        cx.fillStyle=INK;cx.fillRect(x,y,1,h);cx.fillRect(x+w,y,1,h);cx.fillRect(x,y+h,w+1,1);cx.fillRect(x+w,y+10,7,1);cx.fillRect(x+w+7,y+10,1,22);cx.fillRect(x+w,y+32,7,1);
+        if(g.fill||(g.ph==="over"&&!g.early)){cx.fillStyle="#bdbdbd";cx.fillRect(x+2,y+12,w-3,h-13);cx.fillStyle=INK;cx.fillRect(x+2,y+4,w-3,8)}
+        if(g.ph==="wait")txt(cx,"……",W/2,14,SUB,"center");
+        if(g.ph==="go")txt(cx,"！",W/2+34,20,MAG,"center",16);
+        if(g.ph==="over")txt(cx,g.early?"×":(g.ms/1000).toFixed(3),12,12,g.early?SUB:INK);
+        if(g.ph==="ready")blink(cx,g);
+        if(rec.kanpaiBest)txt(cx,"BEST "+(rec.kanpaiBest/1000).toFixed(3),W-10,12,SUB,"right",9)}
+    }
+  };
+
+  let cur=null;
+  function close(){if(!cur)return;cancelAnimationFrame(cur.raf);cur.off&&cur.off();cur.el.remove();cur=null}
+  function open(trigger){
+    const k=trigger.dataset.play,G=GAMES[k];if(!G)return;
+    if(cur&&cur.trigger===trigger){close();return}close();
+    const el=document.createElement('div');el.className="play";el.tabIndex=0;el.setAttribute('role',"application");el.setAttribute('aria-label',"あそび");
+    const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;el.appendChild(cv);
+    const x=document.createElement('button');x.type="button";x.className="x";x.textContent="×";x.setAttribute('aria-label',"とじる");el.appendChild(x);
+    const host=trigger.closest('.panel');if(host)host.appendChild(el);else trigger.closest('article.entry,.row').after(el);
+    const cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
+    const g={t:0};G.init(g);cur={el,trigger,raf:0};
+    const busy=()=>window.__talking&&window.__talking();
+    const dn=e=>{if(busy())return;G.down(g)},up=()=>{G.up&&G.up(g)};
+    el.addEventListener('pointerdown',e=>{if(e.target===x||e.button>0)return;e.preventDefault();el.focus({preventScroll:true});dn(e)});
+    addEventListener('pointerup',up);addEventListener('pointercancel',up);cur.off=()=>{removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+    el.addEventListener('keydown',e=>{if(e.key===" "||e.key==="Enter"){if(busy())return;e.preventDefault();e.stopPropagation();if(!e.repeat)dn(e)}if(e.key==="Escape"){close();trigger.focus()}});
+    el.addEventListener('keyup',e=>{if(e.key===" "||e.key==="Enter")up()});
+    x.addEventListener('click',e=>{e.stopPropagation();close();trigger.focus()});
+    let last=performance.now();
+    (function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;g.t+=dt;
+      const F=g.fx;if(F&&F.stop>0)F.stop-=dt;else G.step(g,dt);fxStep(g,dt);
+      const sh=F?F.sh:0;el.style.transform=sh>.5?`translate(${R(-sh,sh)*.6}px,${R(-sh,sh)*.6}px)`:"";
+      cx.setTransform(2,0,0,2,0,0);cx.fillStyle="#000";cx.fillRect(0,0,W,H);cx.translate(sh?R(-sh,sh)*.5:0,sh?R(-sh,sh)*.5:0);G.draw(g,cx);fxDraw(g,cx);
+      if(cur&&cur.el===el)cur.raf=requestAnimationFrame(loop)})(last);
+    el.focus({preventScroll:true});
+  }
+  document.addEventListener('click',e=>{const t=e.target.closest('.tap');if(t){e.preventDefault();open(t)}});
+  document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tap');if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(t)}});
+  addEventListener('hashchange',close);
 })();
 </script>
 
