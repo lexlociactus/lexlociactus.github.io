@@ -624,6 +624,62 @@ document.getElementById('copy').addEventListener('click',()=>{
   const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
   function bunny(cx,x,y,c){cx.fillStyle=c;cx.fillRect(x,y+4,12,8);cx.fillRect(x+8,y,4,6);cx.fillRect(x+3,y-6,2,8);cx.fillRect(x+6,y-5,2,7);cx.fillRect(x-2,y+6,3,3);cx.fillStyle="#000";cx.fillRect(x+9,y+2,1,1)}
   function ball(cx,x,y,r,c){cx.fillStyle=c;for(let v=-r;v<=r;v+=2){const w=Math.sqrt(Math.max(0,r*r-v*v))*.86;cx.fillRect(Math.round(x-w),Math.round(y+v*1.08),Math.round(w*2),3)}}
+  // ヨー：50代のくたびれた長身。眼鏡、モアイのように すこし出た下唇。のけぞって歩き、ときどき前にかたむく。
+  // 左向き、原点は足もと。o={ph:歩きの位相, walk, lean:+でのけぞり −で前傾, reach:0〜1 グラスを差し出す, hold:"glass"|"books", t}
+  const YO_HEAD=[
+  "....g.g.g...",
+  "...gggggggg.",
+  "..gkkkklgggg",
+  "..kkkkkllggg",
+  "..kkkkkllggg",
+  ".kkkkkkllggg",
+  "bbbbbkklgggg",
+  "bwbkbbbbddgg",
+  "bkkkbkklldgg",
+  "bbbbbkkllldg",
+  ".kkkkkkllld.",
+  "kkkkkkkllll.",
+  "mkkkkkkllll.",
+  "..dkkkkllll.",
+  "..bbbkklll..",
+  ".kkkkkklll..",
+  "..dddkklll..",
+  "..kkkkklll..",
+  "..kkkkkll...",
+  "...dlll....."];
+  const YO_C={k:"#ededed",l:"#bdbdbd",g:"#9a9a9a",d:"#5e5e5e",b:"#000",m:"#ff4fa3",w:"#ffffff"};
+  function yo(cx,o){
+    const P=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w,h)};
+    const Ln=(x0,y0,x1,y1,w,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++){const k=i/n;P(x0+(x1-x0)*k-w/2,y0+(y1-y0)*k-w/2,w,w,c)}};
+    const SUIT="#6a6a6a",SUIT2="#474747",SHOE="#2f2f2f",INK="#ededed";
+    const ph=o.ph||0,walk=!!o.walk,lean=o.lean||0,t=o.t||0,re=o.reach||0,rc=re*re*(3-2*re);
+    const rise=walk?4*Math.pow(1-Math.abs(Math.cos(ph)),1.4):0;          // 足が真下に来るたび 伸びあがる
+    const hipX=1,hipY=-23-rise,sw=walk?Math.sin(ph):0;
+    const leg=(q,col,first)=>{
+      const fx=walk?Math.cos(q)*6+hipX:hipX+(first?-2:3),fy=walk?-Math.max(0,Math.sin(q))*3:0;
+      const kx=(hipX+fx)/2-2-(walk&&Math.sin(q)>0?2:0),ky=(hipY+fy)/2;
+      Ln(hipX,hipY,kx,ky,3,col);Ln(kx,ky,fx,fy-1,3,col);
+      if(rise>2.6&&Math.sin(q)<=0)P(fx-3,fy-2,3,2,SHOE);else P(fx-4,fy-2,6,2,SHOE)};
+    const shX=hipX-1+lean,shY=hipY-19;
+    // 奥の腕と足
+    Ln(shX+1,shY+2,shX+1-sw*4+lean*.3,shY+10,2,SUIT2);Ln(shX+1-sw*4+lean*.3,shY+10,shX-sw*5-1+lean*.5,shY+17,2,SUIT2);P(shX-sw*5-2+lean*.5,shY+17,2,2,"#5e5e5e");
+    leg(ph+Math.PI,SUIT2,false);
+    // 胴（くたびれた背広）。白いシャツに ネクタイ
+    for(let y=0;y<=19;y++){const k=y/19,c=shX+(hipX-shX)*k;P(c-3,shY+y,7,1,SUIT);P(c+3,shY+y,1,1,SUIT2);
+      if(y<8){P(c-3,shY+y,2,1,INK);if(y>0)P(c-3,shY+y,1,1,"#2a2a2a")}}
+    leg(ph,SUIT,true);
+    // 首と頭
+    const nX=shX-2+lean*.3,nY=shY-1;P(nX-1,nY-2,4,3,INK);P(nX+2,nY-1,1,2,"#5e5e5e");
+    const hx=nX-7,hy=nY-22+(walk?Math.round(Math.sin(ph*2)*.4):0);
+    YO_HEAD.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch!==".")P(hx+i,hy+j,1,1,YO_C[ch])}});
+    // 手前の腕。reach で グラスを前に差し出す
+    const ex=(shX+2+sw*3+lean*.3)*(1-rc)+(shX-7)*rc,ey=(shY+9)*(1-rc)+(shY+6)*rc,
+          hx2=(shX+2+sw*4+lean*.5)*(1-rc)+(shX-15)*rc,hy2=(shY+16)*(1-rc)+(shY+5)*rc;
+    Ln(shX+1,shY+2,ex,ey,2,SUIT);Ln(ex,ey,hx2,hy2,2,SUIT);P(hx2-1,hy2,2,2,INK);
+    if(o.hold==="glass"){P(hx2-3,hy2-7,6,8,"#000");P(hx2-2,hy2-5,4,6,"#bdbdbd");P(hx2-2,hy2-7,4,2,INK);P(hx2+1,hy2-4,1,4,"#d8d8d8")}
+    else if(o.hold==="books"){P(hx2,hy2+2,1,2,"#9a9a9a");const by=hy2+4,bx=hx2;P(bx-5,by-1,11,10,"#000");
+      P(bx-4,by,9,2,"#d9d4c7");P(bx-4,by+2,9,1,"#3c3c3c");P(bx-3,by+3,8,2,INK);P(bx-3,by+5,8,1,"#3c3c3c");P(bx-4,by+6,9,2,"#d9d4c7");P(bx,by,1,8,"#9a9a9a")}
+  }
   const CUT={
     // うさぎ：跳んできて、前足で しゅパパパッ
     rabbit:{D:1.9,T:1.15,draw:(g,cx,t,ty)=>{
@@ -648,27 +704,22 @@ document.getElementById('copy').addEventListener('click',()=>{
         cx.stroke();cx.beginPath();x=R(150,170);y=0;cx.moveTo(x,y);const n=7;for(let i=1;i<=n;i++){x=i<n?160+R(-12,12):160;y=ty*i/n;cx.lineTo(x,y)}cx.stroke();
         cx.fillStyle=MAG;cx.fillRect(P.rh[0]-3,P.rh[1]-3,7,7);
         if(t<1.6)cx.fillStyle="rgba(255,255,255,.25)",cx.fillRect(0,0,W,H)}}},
-    // 酒瓶を持った おやじ：ふらふら歩いてきて、頭から倒れる
+    // ヨー：のけぞって歩いてきて、頭から倒れる
     kanpai:{D:2.6,T:1.75,draw:(g,cx,t,ty)=>{
-      const fx=t<1?340-(340-204)*ease(t):204,fy=KY(0)+10,h=32;
-      const sway=t<1.35?Math.sin(t*9)*.12:0,fall=t<1.35?0:Math.min(1,Math.pow((t-1.35)/.4,2)),
+      const fx=t<1.1?340-(340-204)*(t/1.1):204,fy=KY(0)+10,h=60;
+      const sway=t<1.35?Math.sin(t*9)*.05:0,fall=t<1.35?0:Math.min(1,Math.pow((t-1.35)/.4,2)),
         aim=Math.acos(Math.max(-1,Math.min(1,(fy-ty)/h))),ang=-(sway+fall*aim);
-      cx.save();cx.translate(fx,fy);cx.rotate(ang);
-      cx.fillStyle=INK;cx.fillRect(-4,-14,3,14);cx.fillRect(1,-14,3,14);        // 足
-      cx.fillRect(-6,-26,12,13);                                               // 胴
-      cx.fillStyle="#000";cx.fillRect(-1,-25,1,11);                            // 前合わせ
-      cx.fillStyle=INK;cx.fillRect(-5,-h,10,7);cx.fillStyle="#000";cx.fillRect(-3,-h,6,2); // 頭（てっぺん薄め）
-      cx.fillStyle=MAG;cx.fillRect(-6,-28,2,2);                                // 赤い鼻
-      cx.fillStyle=INK;cx.fillRect(6,-24,4,3);cx.fillStyle="#bdbdbd";cx.fillRect(9,-30,3,9);cx.fillRect(10,-33,1,3); // 腕と酒瓶
+      cx.save();cx.translate(Math.round(fx),fy);cx.rotate(ang);
+      yo(cx,{ph:t*9,walk:t<1.1,lean:t<1.1?4:4-Math.min(1,(t-1.1)*4)*7,t,hold:"books"});
       cx.restore();
-      if(t<1.35&&Math.floor(t*4)%2)txt(cx,"ヒック",fx+14,fy-40,SUB,"center",9);
+      if(t<1.35&&Math.floor(t*4)%2)txt(cx,"ヒック",fx+18,fy-60,SUB,"center",9);
       if(t>1.75&&t<2.2)txt(cx,"ゴン",150,ty-14,INK,"center",14);
-      if(t>2.1)txt(cx,"zz",fx-30,fy-16,SUB,"center",9)}}
+      if(t>2.1)txt(cx,"zz",fx-34,fy-16,SUB,"center",9)}}
   };
 
   const GAMES={
     // タイミング：左右にゆれる印が、まんなかに来た瞬間に押す。わるたびに速く、狭くなる。9枚でクリア。
-    // ほかの4つを クリアしてから やると、4枚わった あと、クリアした遊びの数だけ 助っ人が 続けて わりに来る（うさぎ・風船・星の守護神・おやじ の順）。
+    // ほかの4つを クリアしてから やると、4枚わった あと、クリアした遊びの数だけ 助っ人が 続けて わりに来る（うさぎ・風船・星の守護神・ヨー の順）。
     karate:{
       init:g=>{g.ph="ready";g.n=0;g.x=0;g.dir=1},
       down:g=>{
@@ -766,24 +817,34 @@ document.getElementById('copy').addEventListener('click',()=>{
         if(g.ph==="ready")blink(cx,g);
         if(rec.balloonBest)txt(cx,"BEST "+rec.balloonBest.toFixed(2),W-10,12,SUB,"right",9)}
     },
-    // 早押し：注がれた瞬間に押す。早すぎても だめ。
+    // 早押し：ヨーが グラスを差し出した瞬間に押す。早すぎても だめ。ときどき 前にかたむくだけの フェイントがある。
     kanpai:{
-      init:g=>{g.ph="ready";g.fill=0},
+      init:g=>{g.ph="ready";g.reach=0;g.lean=4;g.lt=4;g.ck=-1},
       down:g=>{
-        if(g.ph==="ready"||g.ph==="over"){g.ph="wait";g.fill=0;g.wait=R(1.4,4.2);g.pt=0;return}
-        if(g.ph==="wait"){g.ph="over";g.early=true;beep(90,.2);say(["＊ まだ 注いでいない。"]);return}
-        if(g.ph==="go"){g.ms=Math.round(g.pt*1000);g.early=false;g.ph="over";beep(880,.06);burst(g,W/2,40,g.ms<200?1:g.ms<300?.7:.35);
+        if(g.ph==="ready"||g.ph==="over"){g.ph="wait";g.reach=0;g.ck=-1;g.lt=4;g.wait=R(1.6,4.4);g.pt=0;g.feint=Math.random()<.5?R(.5,g.wait-.9):-9;return}
+        if(g.ph==="wait"){const f=g.lt<0;g.ph="over";g.early=true;g.lt=4;beep(90,.2);say(f?["＊ ……前に かたむいた だけだ。"]:["＊ まだ 差し出していない。"]);return}
+        if(g.ph==="go"){g.ms=Math.round(g.pt*1000);g.early=false;g.ph="over";g.ck=0;beep(880,.06);
           if(!rec.kanpaiBest||g.ms<rec.kanpaiBest){rec.kanpaiBest=g.ms;save()}window.__played('kanpai');
           say(g.ms<250?["＊ かんぱい！","＊ 可及的速やかに。\n　 "+(g.ms/1000).toFixed(3)+"秒。"]:["＊ かんぱい！","＊ "+(g.ms/1000).toFixed(3)+"秒。"])}},
       step:(g,dt)=>{
-        if(g.ph==="wait"){g.pt+=dt;if(g.pt>=g.wait){g.ph="go";g.pt=0;g.fill=1;beep(660,.04)}}
-        else if(g.ph==="go")g.pt+=dt},
+        if(g.ph==="wait"){g.pt+=dt;g.lt=g.pt>g.feint&&g.pt<g.feint+.55?-5:4;
+          if(g.pt>=g.wait){g.ph="go";g.pt=0;g.lt=2;beep(660,.04)}}
+        else if(g.ph==="go"){g.pt+=dt;g.reach=Math.min(1,g.reach+dt*14)}
+        if(g.ck>=0){const was=g.ck;g.ck+=dt;
+          if(was<.12&&g.ck>=.12)burst(g,236,47,g.ms<200?1:g.ms<300?.7:.35);
+          if(g.ck>.7){g.reach=Math.max(0,g.reach-dt*3);g.lt=8}}
+        g.lean+=(g.lt-g.lean)*Math.min(1,dt*(g.lt<0?14:6))},
       draw:(g,cx)=>{
-        const x=W/2-14,y=26,w=28,h=46;
-        cx.fillStyle=INK;cx.fillRect(x,y,1,h);cx.fillRect(x+w,y,1,h);cx.fillRect(x,y+h,w+1,1);cx.fillRect(x+w,y+10,7,1);cx.fillRect(x+w+7,y+10,1,22);cx.fillRect(x+w,y+32,7,1);
-        if(g.fill||(g.ph==="over"&&!g.early)){cx.fillStyle="#bdbdbd";cx.fillRect(x+2,y+12,w-3,h-13);cx.fillStyle=INK;cx.fillRect(x+2,y+4,w-3,8)}
+        cx.fillStyle="#262626";cx.fillRect(0,90,W,1);
+        cx.save();cx.translate(250,90);yo(cx,{lean:g.lean+Math.sin(g.t*2)*.8,reach:g.reach,t:g.t,hold:"glass"});cx.restore();
+        // 手前の ジョッキ。押すと ヨーの グラスへ
+        const k=g.ck<0?0:Math.min(1,g.ck/.12),e=k*k*(3-2*k),mw=14,mh=18,
+          x=Math.round(64+(221-64)*e),y=Math.round(68+(40-68)*e);
+        cx.fillStyle=INK;cx.fillRect(x,y,1,mh);cx.fillRect(x+mw,y,1,mh);cx.fillRect(x,y+mh,mw+1,1);
+        cx.fillRect(x-5,y+4,5,1);cx.fillRect(x-5,y+4,1,9);cx.fillRect(x-5,y+12,5,1);
+        cx.fillStyle="#bdbdbd";cx.fillRect(x+1,y+5,mw-1,mh-5);cx.fillStyle=INK;cx.fillRect(x+1,y+1,mw-1,4);
         if(g.ph==="wait")txt(cx,"……",W/2,14,SUB,"center");
-        if(g.ph==="go")txt(cx,"！",W/2+34,20,MAG,"center",16);
+        if(g.ph==="go")txt(cx,"！",236,24,MAG,"center",16);
         if(g.ph==="over")txt(cx,g.early?"×":(g.ms/1000).toFixed(3),12,12,g.early?SUB:INK);
         if(g.ph==="ready")blink(cx,g);
         if(rec.kanpaiBest)txt(cx,"BEST "+(rec.kanpaiBest/1000).toFixed(3),W-10,12,SUB,"right",9)}
