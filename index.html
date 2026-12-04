@@ -1073,7 +1073,7 @@ talk.appendChild(wan);
 // ふだんは声だけ。✦を5つ集めた人にだけ姿を見せる。
 wan.hidden=true;
 function glints(){try{return JSON.parse(localStorage.getItem('glints')||'[]').length}catch(e){return 0}}
-function sync(){const show=glints()>=5;if(show&&wan.hidden){wan.hidden=false;setTimeout(()=>{holder.classList.remove("hop");void holder.offsetWidth;holder.classList.add("hop")},50)}else if(!show&&!wan.hidden)wan.hidden=true}
+function sync(line){const show=glints()>=5&&line!=="＊ ようこそ。";if(show&&wan.hidden){wan.hidden=false;setTimeout(()=>{holder.classList.remove("hop");void holder.offsetWidth;holder.classList.add("hop")},50)}else if(!show&&!wan.hidden)wan.hidden=true}
 const hand=document.createElementNS("http://www.w3.org/2000/svg","svg");hand.setAttribute("class","wan-hand");hand.setAttribute("hidden","");hand.setAttribute("aria-hidden","true");document.body.appendChild(hand);
 const ring=document.createElement('span');ring.className='wan-ring';ring.hidden=true;document.body.appendChild(ring);
 const holder=wan.querySelector('#wanHolder'),hero=wan.querySelector('#wanHero'),realhand=wan.querySelector('#wanRealHand'),dotsEl=wan.querySelector('#wanDots');
@@ -1082,7 +1082,7 @@ face("w0");
 let restT=null;function rest(ms){clearTimeout(restT);restT=setTimeout(()=>{if(!spin.on)face("w0")},ms)}
 function hop(){holder.classList.remove("hop");void holder.offsetWidth;holder.classList.add("hop")}
 // 会話の行に合わせて表情を変える
-window.__wanLine=line=>{sync();if(spin.on)return;if(/！|わっはっは|あっはっは/.test(line)){face("w1");hop();rest(2200)}else if(hero.dataset.face!=="wp"&&hero.dataset.face!=="w2")face("w0")};
+window.__wanLine=line=>{sync(line);if(spin.on)return;if(/！|わっはっは|あっはっは/.test(line)){face("w1");hop();rest(2200)}else if(hero.dataset.face!=="wp"&&hero.dataset.face!=="w2")face("w0")};
 if(!still)setInterval(()=>{if(talk.hidden||spin.on||hero.dataset.face!=="w0")return;paint(hero,FACES.wb);setTimeout(()=>{if(hero.dataset.face==="w0")paint(hero,FACES.w0)},150)},3400);
 const cyc=l=>{let i=-1;return()=>l[(i=(i+1)%l.length)]};
 const PET=cyc(["＊ ……ん。","＊ ……悪くない。","＊ ……。","＊ ……そこだ。","＊ わっはっは！ くすぐったい。"]);
@@ -1198,7 +1198,7 @@ holder.addEventListener("contextmenu",e=>e.preventDefault());
 holder.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
 holder.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
 holder.addEventListener("pointercancel",()=>{cancelPress();endSpin();hideHand()});
-new MutationObserver(()=>{if(talk.hidden){cancelPress();endSpin();hideHand()}else sync()}).observe(talk,{attributes:true,attributeFilter:["hidden"]});
+new MutationObserver(()=>{if(talk.hidden){cancelPress();endSpin();hideHand();wan.hidden=true}}).observe(talk,{attributes:true,attributeFilter:["hidden"]});
 })();
 </script>
 
