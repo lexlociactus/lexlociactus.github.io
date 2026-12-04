@@ -976,6 +976,7 @@ window.__star=(function(){
           // ヨーと 3回 かんぱいすると、ルジャンドルの話を するようになる
           const n=rec.kanpaiN;
           if(n===3||n>4&&Math.random()<.25)L.push({who:"YOH",t:"＊ 訳は すすんでいるかね。"});
+          if(window.__story)window.__story.kanpai(n,g.ms,L);
           say(L)}},
       step:(g,dt)=>{
         if(g.ph==="wait"){g.pt+=dt;g.lt=g.pt>g.feint&&g.pt<g.feint+.55?-5:4;
@@ -1286,5 +1287,6 @@ new MutationObserver(()=>{if(talk.hidden){cancelPress();endSpin();hideHand();wan
 
 <script src="gag.js"></script>
 <script src="naa.js"></script>
+<script src="story.js"></script>
 </body>
 </html>

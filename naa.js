@@ -69,7 +69,7 @@ if(talk)new MutationObserver(()=>{if(talk.hidden)hide(0);else if(on)place()}).ob
 addEventListener("resize",place);
 // 文字が出ているあいだは 口が動く
 if(txt)new MutationObserver(()=>{typedAt=performance.now()}).observe(txt,{childList:true,characterData:true,subtree:true});
-el.addEventListener("click",e=>{e.stopPropagation();say([N(SELF[selfI++%SELF.length])]);show()});
+el.addEventListener("click",e=>{e.stopPropagation();const n=selfI++,alt=window.__story&&window.__story.naaSelf(n);say(alt||[N(SELF[n%SELF.length])]);show()});
 
 // ---- 茶々 ----
 window.__naaChacha=function(kind,lines){

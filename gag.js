@@ -9,6 +9,12 @@ const GAGS=Object.assign({
   // a:{src:"gag/a.mp4"},
 },window.__GAGS_OVERRIDE||{});
 
+// かくしチャンネル：テレビを つけたまま、ある順に 押すと 映る。A〜Z の どれでもない。
+//   "2003"   … 数字で 2・0・0・3（管理人のページの うまれ年）
+//   "WANWAN" … 名札の とおりに W・A・N・W・A・N
+// 動画が とどくまでは〔仮〕の ホームビデオふうの絵が 映る。動画は {src:"gag/2003.mp4"} のように書く。
+const HIDDEN=Object.assign({"2003":{},"WANWAN":{}},window.__HIDDEN_OVERRIDE||{});
+let seq="";
 const L="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const css=`
 .gag{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:16px}
@@ -54,7 +60,7 @@ function zap(){const ac=window.__audio&&window.__audio();if(!ac)return;try{
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
   f.type="bandpass";f.frequency.value=2400;v.gain.value=.12;s.buffer=b;s.connect(f).connect(v).connect(ac.destination);s.start()}catch(e){}}
 
-function clear(){if(media){if(media.pause)try{media.pause()}catch(e){}media.remove();media=null}}
+function clear(){if(media){if(media.__stop)media.__stop();if(media.pause)try{media.pause()}catch(e){}media.remove();media=null}}
 
 function tune(c){
   c=c.toUpperCase();if(c===cur&&media)return;
@@ -76,13 +82,58 @@ function tune(c){
   },260);
 }
 
+// 〔仮〕ホームビデオ：白黒の ぶれた画面に、ちいさな子と 茶色い ぬいぐるみ。顔は 見えない。
+function homeVideo(name){
+  const c=document.createElement("canvas");c.width=160;c.height=90;c.style.imageRendering="pixelated";const x=c.getContext("2d");
+  let r=0,t=0,last=0;const close=name==="WANWAN";
+  function doll(px,py,k,tip){x.save();x.translate(px,py);x.rotate(tip);x.scale(k,k);
+    x.fillStyle="#7a5434";x.beginPath();x.ellipse(0,6,6,6.5,0,0,7);x.fill();
+    x.beginPath();x.arc(0,-5,7.5,0,7);x.fill();
+    x.fillStyle="#3e2715";x.beginPath();x.ellipse(-7,-3,2.4,5,.25,0,7);x.fill();x.beginPath();x.ellipse(7,-3,2.4,5,-.25,0,7);x.fill();
+    x.fillStyle="#a77a52";x.beginPath();x.ellipse(0,-2.5,3.4,2.4,0,0,7);x.fill();
+    x.fillStyle="#000";x.fillRect(-3.5,-6.5,1.6,1.8);x.fillRect(2,-6.5,1.6,1.8);x.fillRect(-.8,-3.6,1.8,1.2);x.restore()}
+  function frame(now){r=requestAnimationFrame(frame);if(now-last<66)return;t+=last?(now-last)/1000:0;last=now; // 15コマ／秒
+    const sx=Math.sin(t*1.3)*1.6+Math.sin(t*3.7)*.5,sy=Math.cos(t*1.1)*1.1;
+    x.setTransform(1,0,0,1,0,0);x.fillStyle="#1c1c1c";x.fillRect(0,0,160,90);
+    x.setTransform(1,0,0,1,sx,sy);
+    // 壁と 窓の光と 床
+    x.fillStyle="#2a2a2a";x.fillRect(-4,-4,168,64);x.fillStyle="#5c5c5c";x.fillRect(18,8,40,34);x.fillStyle="#2a2a2a";x.fillRect(37,8,2,34);x.fillRect(18,24,40,2);
+    x.fillStyle="#3b3b3b";x.fillRect(-4,58,168,40);x.fillStyle="#333";for(let i=0;i<8;i++)x.fillRect(-4,62+i*4,168,1);
+    if(!close){
+      // ちいさな子（逆光の影）。ぬいぐるみに 手を のばす。ときどき ぬいぐるみが たおれる
+      const cyc=t%6,tip=cyc>3.2&&cyc<4.4?Math.min(1,(cyc-3.2)*3)*1.25:cyc>=4.4&&cyc<5?1.25*(1-(cyc-4.4)/.6):0,sway=Math.sin(t*2.2)*1.5;
+      x.fillStyle="#0d0d0d";x.beginPath();x.ellipse(70+sway*.4,66,11,12,0,0,7);x.fill();x.beginPath();x.arc(70+sway,47,9.5,0,7);x.fill();
+      const reach=cyc>3.6&&cyc<5.2?1:0;x.strokeStyle="#0d0d0d";x.lineWidth=4;x.lineCap="round";x.beginPath();x.moveTo(78,62);x.lineTo(80+reach*12,58+reach*4);x.stroke();
+      doll(104,62,1,tip)}
+    else{
+      // ぬいぐるみの アップ。ちいさな手が 頭を なでにくる
+      const pat=(t%4)<1.6,hx=pat?92+Math.sin(t*9)*5:150,hy=pat?22:10;doll(80,50,2.6,Math.sin(t*.9)*.05);
+      x.fillStyle="#0d0d0d";x.beginPath();x.ellipse(hx,hy,8,6,.3,0,7);x.fill();x.fillRect(hx,hy-3,40,7)}
+    x.setTransform(1,0,0,1,0,0);
+    // ビデオの ゆらぎ：ノイズ、走るすじ、文字
+    const band=(t*22)%120-15;x.fillStyle="rgba(255,255,255,.08)";x.fillRect(0,band,160,5);
+    for(let i=0;i<60;i++){x.fillStyle=Math.random()<.5?"rgba(255,255,255,.12)":"rgba(0,0,0,.25)";x.fillRect(Math.random()*160|0,Math.random()*90|0,1+Math.random()*3|0,1)}
+    x.font="7px monospace";x.fillStyle="#fff";x.textBaseline="top";if((t%1.4)<1)x.fillText("PLAY \u25b6",6,5);
+    x.textAlign="right";x.fillText(name==="2003"?"'03  ?. ??":"'??  ?. ??",154,80);x.textAlign="left";
+    x.fillStyle="rgba(255,255,255,.35)";x.fillText("〔仮〕",6,80)}
+  r=requestAnimationFrame(frame);c.__stop=()=>cancelAnimationFrame(r);return c}
+function secret(name){
+  cur="#"+name;clear();snowOn();zap();ch.innerHTML="";clearTimeout(chT);
+  const s=HIDDEN[name],my=cur;
+  setTimeout(()=>{if(cur!==my||box.hidden)return;snowOff();
+    if(s.src){const v=document.createElement("video");v.src=s.src;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";
+      v.addEventListener("ended",()=>{clear();snowOn()});scr.appendChild(v);media=v;const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{})})}
+    else{const c=homeVideo(name);scr.insertBefore(c,scr.firstChild);media=c}},700)}
+// 押した文字を おぼえておき、かくしチャンネルの 名前に なったら 切りかえる
+function feed(c){seq=(seq+c.toUpperCase()).slice(-8);for(const k in HIDDEN)if(seq.endsWith(k)){seq="";setTimeout(()=>{if(!box.hidden)secret(k)},320);return}}
+
 let back=null;
 function open(c){
   if(box.hidden){back=document.activeElement;box.hidden=false;tv.classList.remove("off");tv.classList.remove("on");void tv.offsetWidth;tv.classList.add("on");
     if(!c){cur=null;ch.innerHTML="CH <b>--</b>";ch.classList.remove("fade");snowOn();zap()}}
   if(c)tune(c);
 }
-function close(){if(box.hidden)return;key.blur();tv.classList.remove("on");tv.classList.add("off");clear();
+function close(){if(box.hidden)return;seq="";key.blur();tv.classList.remove("on");tv.classList.add("off");clear();
   setTimeout(()=>{box.hidden=true;snowOff();tv.classList.remove("off");cur=null;if(back&&back.focus)try{back.focus()}catch(e){}},matchMedia("(prefers-reduced-motion:reduce)").matches?0:300)}
 
 box.addEventListener("click",e=>{if(e.target===box)close()});
@@ -90,7 +141,7 @@ box.querySelector(".gag-x").addEventListener("click",close);
 // 画面にふれると、スマホではキーボードが出る（何も言わない）
 scr.addEventListener("click",()=>{key.value="";try{key.focus({preventScroll:true})}catch(e){key.focus()}});
 key.addEventListener("keydown",e=>{if(e.key==="Enter")key.blur()});
-key.addEventListener("input",()=>{const m=key.value.match(/[a-z]/ig);key.value="";if(m)tune(m[m.length-1])});
+key.addEventListener("input",()=>{const m=key.value.match(/[a-z0-9]/ig);key.value="";if(!m)return;const c=m[m.length-1];if(/[a-z]/i.test(c))tune(c);feed(c)});
 
 // キーボード
 function busy(t,k){
@@ -104,9 +155,10 @@ addEventListener("keydown",e=>{
     if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();const i=cur?L.indexOf(cur):-1;const r=e.key==="ArrowRight";tune(L[i<0?(r?0:L.length-1):(i+(r?1:L.length-1))%L.length]);return}
   }
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing)return;
+  if(!box.hidden&&/^[0-9]$/.test(e.key)){e.preventDefault();feed(e.key);return}
   if(!/^[a-z]$/i.test(e.key))return;
   if(box.hidden&&busy(e.target,e.key))return;
-  e.preventDefault();open(e.key);
+  e.preventDefault();open(e.key);feed(e.key);
 },true);
 
 // 足もとの「テレビ」
