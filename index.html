@@ -394,7 +394,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 <footer class="mono"><span class="found" aria-label="FOUND">FOUND <span id="foundDots" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span></span>
 <span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="tbtn" id="talkBtn">はなしかける</button><button type="button" class="tbtn" id="soundBtn" aria-pressed="false">おと：OFF</button></span>
 <span>© 2025–2026 SHUTO TAKAHASHI All Rights Reserved</span><span>SINCE 2025.03.19</span></footer>
-<div class="talk" id="talk" role="dialog" aria-live="polite" aria-label="会話" hidden><span class="who">WANWAN</span><p id="talkText"></p><div class="opts" id="talkOpts" hidden></div><span class="next" aria-hidden="true">▼</span></div>
+<div class="talk" id="talk" role="dialog" aria-live="polite" aria-label="会話" hidden><span class="who" hidden></span><p id="talkText"></p><div class="opts" id="talkOpts" hidden></div><span class="next" aria-hidden="true">▼</span></div>
 </main>
 
 <script>
@@ -585,10 +585,24 @@ window.__star=(function(){
     let i=0;typing=setInterval(()=>{txt.textContent=full.slice(0,++i);if(i%2)blip();if(i>=full.length){clearInterval(typing);typing=null;runAfter()}},38)}
   // {who,t} の形なら わんわん以外（ヨーなど）が話す
   const whoEl=talk.querySelector('.who');
+  // 声の正体：✦5つ集めるまでは名無し。集めたあと、会話の終わりに「……見つかったか。」で名札が WANWAN になる
+  const REVEAL="＊ ……見つかったか。",WEL="＊ ようこそ。";
+  const known=()=>{try{return localStorage.getItem('wanKnown')==="1"}catch(e){return false}};
+  const nGlints=()=>{try{return JSON.parse(localStorage.getItem('glints')||'[]').length}catch(e){return 0}};
+  let nameT=null;
+  function setWho(name,slow){clearInterval(nameT);whoEl.hidden=!name;whoEl.textContent=slow?"":name;
+    if(slow){let i=0;nameT=setInterval(()=>{whoEl.textContent=name.slice(0,++i);if(i>=name.length)clearInterval(nameT)},160)}}
+  // 正体を知る前は、ナーたちも名前を呼ばない
+  const hush=t=>known()?t:t.replace(/ねえ わんわん、/g,"ねえ、").replace(/わんわんは/g,"あなたは").replace(/わんわん /g,"");
+  function voice(item){
+    if(item===REVEAL){try{localStorage.setItem('wanKnown',"1")}catch(e){}setWho("WANWAN",true);return}
+    if(known()&&item!==WEL){setWho("WANWAN");return}
+    setWho("");
+    if(nGlints()>=5&&item!==WEL&&!onDone&&!queue.includes(REVEAL))queue.push(REVEAL)}
   function show(item){
-    if(item&&item.star){choosing=false;whoEl.textContent="？？？";gtype(item.star);return}
-    if(item&&item.who){choosing=false;whoEl.textContent=item.who;type(item.t,null,true);return}
-    whoEl.textContent="WANWAN";
+    if(item&&item.star){choosing=false;setWho("？？？");gtype(item.star);return}
+    if(item&&item.who){choosing=false;setWho(item.who);type(hush(item.t),null,true);return}
+    voice(item);
     if(typeof item==="string"){choosing=false;type(item);return}
     // 選択肢つきのセリフ
     choosing=true;
@@ -603,7 +617,7 @@ window.__star=(function(){
     if(queue.length){show(queue.shift());return}
     talk.hidden=true;const d=onDone;onDone=null;if(d)d()}
   talk.addEventListener('click',advance);
-  window.__talk={react(line){if(choosing)return;talk.hidden=false;type(line)},advance,choosing:()=>choosing};
+  window.__talk={react(line){if(choosing)return;talk.hidden=false;setWho("WANWAN");type(line)},advance,choosing:()=>choosing};
   addEventListener('keydown',e=>{if(talk.hidden||choosing)return;if(e.key==="Enter"||e.key===" "||e.key==="z"){e.preventDefault();advance()}if(e.key==="Escape"){queue=[];advance()}});
   document.getElementById('soundBtn').addEventListener('click',e=>{sound=!sound;window.__audio.unlock();window.__audio.keep(sound);e.currentTarget.textContent="おと："+(sound?"ON":"OFF");e.currentTarget.setAttribute('aria-pressed',String(sound));blip()});
 
@@ -1073,7 +1087,7 @@ talk.appendChild(wan);
 // ふだんは声だけ。✦を5つ集めた人にだけ姿を見せる。
 wan.hidden=true;
 function glints(){try{return JSON.parse(localStorage.getItem('glints')||'[]').length}catch(e){return 0}}
-function sync(line){const show=glints()>=5&&line!=="＊ ようこそ。";if(show&&wan.hidden){wan.hidden=false;setTimeout(()=>{holder.classList.remove("hop");void holder.offsetWidth;holder.classList.add("hop")},50)}else if(!show&&!wan.hidden)wan.hidden=true}
+function sync(line){let k=false;try{k=localStorage.getItem('wanKnown')==="1"}catch(e){}const show=k&&line!=="＊ ようこそ。";if(show&&wan.hidden){wan.hidden=false;setTimeout(()=>{holder.classList.remove("hop");void holder.offsetWidth;holder.classList.add("hop")},50)}else if(!show&&!wan.hidden)wan.hidden=true}
 const hand=document.createElementNS("http://www.w3.org/2000/svg","svg");hand.setAttribute("class","wan-hand");hand.setAttribute("hidden","");hand.setAttribute("aria-hidden","true");document.body.appendChild(hand);
 const ring=document.createElement('span');ring.className='wan-ring';ring.hidden=true;document.body.appendChild(ring);
 const holder=wan.querySelector('#wanHolder'),hero=wan.querySelector('#wanHero'),realhand=wan.querySelector('#wanRealHand'),dotsEl=wan.querySelector('#wanDots');
