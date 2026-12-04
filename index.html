@@ -176,7 +176,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
   @keyframes drip{0%{transform:translateX(-50%) scaleY(0);transform-origin:top}45%{transform:translateX(-50%) scaleY(1);transform-origin:top}55%{transform:translateX(-50%) scaleY(1);transform-origin:bottom}100%{transform:translateX(-50%) scaleY(0);transform-origin:bottom}}
 }
 /* わんわん */
-.talk .wan{position:absolute;right:14px;bottom:calc(100% - 4px);width:128px;height:192px;perspective:600px;perspective-origin:50% 40%;pointer-events:none}
+.talk .wan{position:absolute;right:14px;bottom:calc(100% - 4px);width:128px;height:152px;perspective:600px;perspective-origin:50% 40%;pointer-events:none}
 .wan-holder{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .wan-sprite{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;shape-rendering:crispEdges}
 .wan-sprite rect{pointer-events:visiblePainted;touch-action:none;cursor:pointer}
@@ -187,7 +187,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 .wan-holder.hop .wan-sprite{animation:wanhop .3s steps(3)}
 @keyframes wanjig{25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
 @keyframes wanhop{50%{transform:translateY(-5px)}}
-.wan-realhand{position:absolute;left:36px;top:88px;width:56px;height:121px;pointer-events:none;transform:translateZ(.01px);animation:wanpop .18s ease-out}
+.wan-realhand{position:absolute;left:36px;top:90px;width:56px;height:121px;pointer-events:none;transform:translateZ(.01px);animation:wanpop .18s ease-out}
 .wan-realhand svg{width:100%;height:100%;display:block}
 @keyframes wanpop{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
 .wan-dots{position:absolute;left:50%;top:-12px;transform:translateX(-50%);display:flex;gap:5px}
@@ -203,7 +203,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 .wan-scene{position:fixed;inset:0;z-index:65;background:#000;display:grid;place-items:center;animation:wansc 1.2s ease-out;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 @keyframes wansc{from{opacity:0}to{opacity:1}}
 .wan-scene-in{width:min(560px,100%);display:flex;flex-direction:column;align-items:center;gap:24px}
-.wan-dizzy{width:160px;height:240px;shape-rendering:crispEdges;animation:wanwob 2.4s ease-in-out infinite}
+.wan-dizzy{width:160px;height:190px;shape-rendering:crispEdges;animation:wanwob 2.4s ease-in-out infinite}
 @keyframes wanwob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 .wan-scene-text{margin:0;width:100%;min-height:3.8em;white-space:pre-wrap;font-family:var(--pixel);font-size:16px;line-height:1.9;color:#fff;border:3px double #fff;border-radius:10px;padding:16px 20px 14px}
 .wan-hand[hidden],.wan-ring[hidden],.wan-flash[hidden],.wan-sparks[hidden],.wan-scene[hidden],.wan-realhand[hidden]{display:none}
@@ -847,50 +847,40 @@ const half=[
 "..OEEHHHHHHHHHhH",
 ".OEEEOHHSSHHHSSH",
 ".OEEEOHSSSSHSSSS",
-".OEEEOShhhSSSSSS",
+".OEEEOShhhhSSSSS",
 ".OEEEOSOOOOSSSSS",
 ".OEEEOSKWKKSSSSS",
 ".OEEEOSKKKKSSSSS",
 ".OEEEOSSKKSSSSSN",
-".OEEEOSRRSSSOSSS",
+".OEEEOSSSSSSSSSS",
 ".OEEEeOSSSSSSOOO",
 "..OEEeOSSSSSSSSS",
 "..OEEe.OSSSSSSSS",
-"..OEEe.OTTTTOSSS",
-"...OOOOTTTTTTOSS",
-"....OTTTTTTTTTOM",
-"...OTTOTTTTTTTTT",
-"...OTTOTTTTTTTTT",
-"...OTtOTTTTTTTTT",
-"...OSSOTTTTTTTTT",
-"..OTSSOTTTTTTTTT",
-".OTTOOtTTTTTTTTT",
-".OTTTTtTTTTTTTTT",
-".OTTTTTTTTTTTTTT",
-".OtTTTTTTTTTTTTT",
-".OtTTTTTTTTTTTTT",
-"..OtTTTTTTTTTTTT",
-"..OttTTTTTTTTTTT",
-"...OttTTTTTTTTTT",
-"....OOtttTTTTTTT",
-"......OOOttttttt",
-"......OPPOOOOOOO",
-"......OPPPPPPPPP",
-"......OPPPPPPPPP",
-"......OPPPPPPPPO",
-"......OPPPPPPPO.",
-".......OPPPPPO..",
-"......OFFFFFFO..",
-"......OOOOOOOO.."];
+"..OEEe.OSSSSSSSS",
+".......OOTTTOSSS",
+"......OTTTTTTOSS",
+".....OTTTTTTTTOM",
+".....OTTTTTTTTTT",
+"....OTTOTTTTTTTT",
+"....OTTOTTTTTTTT",
+"....OSSOTTTTTTTT",
+".....OOOOOOOOOOO",
+"........OPPPPPPP",
+"........OPPPPPPO",
+"........OPPPPPO.",
+"........OPPPPPO.",
+".......OFFFFFFO.",
+".......OOOOOOOO.",
+"................"];
 const BASE=mirror(half);
 const EYES=box(7,14,10,17,"S").concat(box(21,14,24,17,"S"));
 const MOUTH=box(12,18,19,21,"S");
-const smile=sym([[12,18,"O"],[13,19,"O"],[14,19,"O"],[15,19,"O"]]);
-const blink=patch(BASE,[...EYES,...sym([[7,16,"O"],[8,16,"O"],[9,16,"O"],[10,16,"O"]])]);
-let laugh=patch(BASE,[...EYES,...MOUTH,...sym([[8,15,"O"],[9,15,"O"],[7,16,"O"],[10,16,"O"],[12,18,"O"],[13,19,"N"],[14,19,"N"],[15,19,"N"],[13,20,"N"],[14,20,"N"],[15,20,"N"],[14,21,"N"],[15,21,"R"]]),[16,21,"R"]]);
+const smile=[];
+const blink=patch(BASE,[...box(7,15,10,17,"S"),...box(21,15,24,17,"S"),...sym([[7,16,"O"],[8,16,"O"],[9,16,"O"],[10,16,"O"]])]);
+let laugh=patch(BASE,[...EYES,...MOUTH,...sym([[8,15,"O"],[9,15,"O"],[7,16,"O"],[10,16,"O"],[12,18,"O"],[13,19,"N"],[14,19,"N"],[15,19,"N"],[13,20,"N"],[14,20,"N"],[15,20,"N"],[14,21,"N"],[15,21,"R"]])]);
 laugh=[...laugh.slice(1),".".repeat(W)];
-const grump=patch(BASE,[...box(7,15,10,15,"h"),...box(21,15,24,15,"h"),...MOUTH,...sym([[13,19,"O"],[14,19,"O"],[15,19,"O"]]),...sym([[7,18,"R"],[8,18,"R"]])]);
-const step=patch(BASE,[...box(6,44,13,47,"."),...box(7,44,13,44,"P"),[6,44,"O"],[14,44,"O"],...box(6,45,13,45,"F"),[5,45,"O"],[14,45,"O"],...box(5,46,13,46,"O")]);
+const grump=patch(BASE,[...box(7,15,10,15,"h"),...box(21,15,24,15,"h")]);
+const step=patch(BASE,[...box(7,34,15,36,"."),[7,34,"O"],...box(8,34,13,34,"F"),[14,34,"O"],...box(7,35,14,35,"O"),...box(8,33,13,33,"P")]);
 const FACES={w0:BASE,wb:blink,w1:laugh,w2:grump,ws:step};
 /* ---- 追加の表情 ---- */
 const petFace=patch(BASE,[...EYES,...sym([[8,15,"O"],[9,15,"O"],[7,16,"O"],[10,16,"O"],[7,18,"R"],[8,18,"R"],[9,18,"R"]])]);
@@ -933,6 +923,10 @@ function paint(svg,g){const h=g.length,w=g[0].length;svg.setAttribute("viewBox",
   g.forEach((row,y)=>{[...row].forEach((c,x)=>{if(c!==".")s+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>`})});svg.innerHTML=s}
 const wan=document.createElement('div');wan.className='wan';wan.innerHTML=`<div class="wan-holder" id="wanHolder"><svg class="wan-sprite" id="wanHero" aria-hidden="true"></svg>${REALHAND}</div><div class="wan-dots" id="wanDots" aria-hidden="true"></div>`;
 talk.appendChild(wan);
+// ふだんは声だけ。✦を5つ集めた人にだけ姿を見せる。
+wan.hidden=true;
+function glints(){try{return JSON.parse(localStorage.getItem('glints')||'[]').length}catch(e){return 0}}
+function sync(){const show=glints()>=5;if(show&&wan.hidden){wan.hidden=false;setTimeout(()=>{holder.classList.remove("hop");void holder.offsetWidth;holder.classList.add("hop")},50)}else if(!show&&!wan.hidden)wan.hidden=true}
 const hand=document.createElementNS("http://www.w3.org/2000/svg","svg");hand.setAttribute("class","wan-hand");hand.setAttribute("hidden","");hand.setAttribute("aria-hidden","true");document.body.appendChild(hand);
 const ring=document.createElement('span');ring.className='wan-ring';ring.hidden=true;document.body.appendChild(ring);
 const holder=wan.querySelector('#wanHolder'),hero=wan.querySelector('#wanHero'),realhand=wan.querySelector('#wanRealHand'),dotsEl=wan.querySelector('#wanDots');
@@ -941,15 +935,15 @@ face("w0");
 let restT=null;function rest(ms){clearTimeout(restT);restT=setTimeout(()=>{if(!spin.on)face("w0")},ms)}
 function hop(){holder.classList.remove("hop");void holder.offsetWidth;holder.classList.add("hop")}
 // 会話の行に合わせて表情を変える
-window.__wanLine=line=>{if(spin.on)return;if(/！|わっはっは|あっはっは/.test(line)){face("w1");hop();rest(2200)}else if(hero.dataset.face!=="wp"&&hero.dataset.face!=="w2")face("w0")};
+window.__wanLine=line=>{sync();if(spin.on)return;if(/！|わっはっは|あっはっは/.test(line)){face("w1");hop();rest(2200)}else if(hero.dataset.face!=="wp"&&hero.dataset.face!=="w2")face("w0")};
 if(!still)setInterval(()=>{if(talk.hidden||spin.on||hero.dataset.face!=="w0")return;paint(hero,FACES.wb);setTimeout(()=>{if(hero.dataset.face==="w0")paint(hero,FACES.w0)},150)},3400);
 const cyc=l=>{let i=-1;return()=>l[(i=(i+1)%l.length)]};
-const PET=cyc(["＊ お、なでるか。","＊ ……悪くないな。","＊ あー、そこそこ。そこな。","＊ おまえ、なでるの うまいな。","＊ わっはっは！ くすぐったいって。"]);
-const EAR=cyc(["＊ 耳は さわるなって。","＊ ……ひっぱるなよ？","＊ 耳はな、デリケートなんだよ。","＊ おい。……まあ、いいけど。"]);
-const MISS=cyc(["＊ ……っと。目が まわる。","＊ おしい！ もういっかい。","＊ わっはっは！ 止まっちゃった。"]);
+const PET=cyc(["＊ ……ん。","＊ ……悪くない。","＊ ……。","＊ ……そこだ。","＊ わっはっは！ くすぐったい。"]);
+const EAR=cyc(["＊ ……耳は、やめろ。","＊ ……ひっぱるなよ。","＊ ……。","＊ ……まあ、いい。"]);
+const MISS=cyc(["＊ ……目が、まわる。","＊ ……もう一回だ。","＊ わっはっは！ 止まったな。"]);
 function react(k,line){if(!window.__talk||window.__talk.choosing())return;face(k);window.__talk.react(line)}
 
-const COLS=32,ROWS=48,NECK=[[7.3,22.2],[24.7,22.2]],PIVOT=[16,22.5];
+const COLS=32,ROWS=38,NECK=[[7.4,22.8],[24.6,22.8]],PIVOT=[16,23];
 let neckR=2.2;
 function cellOf(e){const r=holder.getBoundingClientRect();return[(e.clientX-r.left)/r.width*COLS,(e.clientY-r.top)/r.height*ROWS]}
 function zoneOf(fx,fy){for(const[nx,ny]of NECK)if(Math.hypot(fx-nx,fy-ny)<neckR)return"neck";
@@ -976,7 +970,7 @@ function startSpin(){spin.on=true;spin.total=0;spin.count=0;spin.dir=0;spin.back
   [spin.cx,spin.cy]=pivotScreen();ring.hidden=true;audio();tick(0);hideHand();realhand.hidden=false;wan.classList.add("spinning");
   hero.style.transformOrigin=`${PIVOT[0]/COLS*100}% ${PIVOT[1]/ROWS*100}%`;
   holder.classList.add("lay");hero.style.transform=LAY+"rotateZ(0rad)";setTimeout(()=>holder.classList.remove("lay"),360);
-  face("w0");if(window.__talk)window.__talk.react("＊ お？ なにする気だ。");setDots(0)}
+  face("w0");if(window.__talk)window.__talk.react("＊ ……なにを する気だ。");setDots(0)}
 function resetSpin(msg){spin.total=0;spin.count=0;spin.dir=0;spin.back=0;spin.lastA=null;spin.lastGain=performance.now();
   holder.classList.add("settle");hero.style.transform=LAY+"rotateZ(0rad)";setTimeout(()=>holder.classList.remove("settle"),600);setDots(0);if(msg)react("w2",msg)}
 function endSpin(){if(!spin.on)return;spin.on=false;setDots(0);wan.classList.remove("spinning");
@@ -989,8 +983,8 @@ function moveSpin(e){const now=performance.now(),dx=e.clientX-spin.cx,dy=e.clien
   hero.style.transform=`${LAY}rotateZ(${spin.total*spin.dir}rad)`;
   const done=Math.floor(spin.total/(2*Math.PI));
   if(done>spin.count){spin.count=done;setDots(done);tick(done);
-    if(done===3&&window.__talk)window.__talk.react("＊ おいおいおい。");
-    if(done===6){face("w1");if(window.__talk)window.__talk.react("＊ わっはっは！ まわる、まわる！")}
+    if(done===3&&window.__talk)window.__talk.react("＊ ……おい。");
+    if(done===6){face("w1");if(window.__talk)window.__talk.react("＊ ……わっはっは！ まわるな！")}
     if(done>=10)win()}}
 setInterval(()=>{if(spin.on&&spin.dir&&performance.now()-spin.lastGain>1500)resetSpin(MISS())},250);
 // 音（まわすときだけ。後半5回は ド・ミ・ソ・ド・ミ と上がっていく）
@@ -1025,10 +1019,10 @@ function sparks(x,y){cv.hidden=false;const dpr=devicePixelRatio||1;cv.width=inne
     P=P.concat(add).filter(p=>p.life>0);if(P.length&&fr<140)requestAnimationFrame(loop);else{c.clearRect(0,0,innerWidth,innerHeight);cv.hidden=true}})()}
 let sceneTyping=null;
 function openScene(){scene.hidden=false;paint(scene.querySelector('.wan-dizzy'),FACES.wd);const el=scene.querySelector('.wan-scene-text');
-  const L=["＊ ……世界が まわってる。","＊ わっはっは！\n　 おまえ、なかなか やるな。"];let i=0;
+  const L=["＊ ……世界が、まわっている。","＊ わっはっは！\n　 ……おまえ、やるな。"];let i=0;
   const ty=t=>{clearInterval(sceneTyping);if(still){el.textContent=t;return}let n=0;el.textContent="";sceneTyping=setInterval(()=>{el.textContent=t.slice(0,++n);if(n>=t.length)clearInterval(sceneTyping)},40)};
   ty(L[0]);scene.onclick=e=>{if(e.target.closest('.wan-back'))return;i=Math.min(i+1,L.length-1);ty(L[i])};scene.querySelector('.wan-back').focus()}
-scene.querySelector('.wan-back').addEventListener('click',()=>{scene.hidden=true;face("w1");hop();if(window.__talk)window.__talk.react("＊ わっはっは！ まだ まわってる 気がする。");rest(2500)});
+scene.querySelector('.wan-back').addEventListener('click',()=>{scene.hidden=true;face("w1");hop();if(window.__talk)window.__talk.react("＊ ……わっはっは！ まだ、まわっている。");rest(2500)});
 addEventListener('keydown',e=>{if(e.key==="Escape"&&!scene.hidden){e.stopPropagation();scene.querySelector('.wan-back').click()}},true);
 // ポインタ
 holder.addEventListener("pointermove",e=>{
@@ -1057,7 +1051,7 @@ holder.addEventListener("contextmenu",e=>e.preventDefault());
 holder.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
 holder.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
 holder.addEventListener("pointercancel",()=>{cancelPress();endSpin();hideHand()});
-new MutationObserver(()=>{if(talk.hidden){cancelPress();endSpin();hideHand()}}).observe(talk,{attributes:true,attributeFilter:["hidden"]});
+new MutationObserver(()=>{if(talk.hidden){cancelPress();endSpin();hideHand()}else sync()}).observe(talk,{attributes:true,attributeFilter:["hidden"]});
 })();
 </script>
 
