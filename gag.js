@@ -1,5 +1,5 @@
 // A〜Z のテレビ。キーボードの文字を押すと、その文字のチャンネルの動画が映る。
-// スマホには入り口を置かない（本人指定）。
+// スマホだけ足もとに「テレビ」が出る（PCでは出さない）。画面にふれるとキーボードが出る。
 // 動画の登録は下の GAGS に書く。
 //   手持ちの動画ファイル: a:{src:"gag/a.mp4"}
 //   YouTube:            a:{yt:"動画ID", start:秒, end:秒}  （start と end は省略可）
@@ -21,6 +21,9 @@ const css=`
 .gag-ch{position:absolute;top:10px;right:14px;z-index:2;font-family:var(--pixel);font-size:22px;letter-spacing:.08em;color:#fff;text-shadow:0 0 6px rgba(255,255,255,.5);pointer-events:none;transition:opacity .6s}
 .gag-ch.fade{opacity:0}
 .gag-ch b{font-weight:400;color:var(--mag)}
+.gag-key{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
+#tvBtn{display:none}
+@media (hover:none) and (pointer:coarse){#tvBtn{display:inline-block}}
 .gag-x{position:absolute;top:-12px;right:-6px;width:32px;height:32px;border-radius:50%;background:#000;border:1px solid #2a2a2a;color:var(--sub);font:14px/1 var(--mono);cursor:pointer}
 .gag-x:hover{color:#fff;border-color:var(--mag)}
 @media (prefers-reduced-motion:no-preference){
@@ -33,9 +36,9 @@ const st=document.createElement("style");st.textContent=css;document.head.append
 
 const box=document.createElement("div");box.className="gag";box.hidden=true;
 box.setAttribute("role","dialog");box.setAttribute("aria-label","テレビ");
-box.innerHTML=`<div class="gag-tv"><button type="button" class="gag-x" aria-label="けす">×</button><div class="gag-scr"><canvas width="160" height="90" aria-hidden="true"></canvas></div><span class="gag-ch" aria-live="polite"></span></div>`;
+box.innerHTML=`<div class="gag-tv"><button type="button" class="gag-x" aria-label="けす">×</button><div class="gag-scr"><canvas width="160" height="90" aria-hidden="true"></canvas></div><span class="gag-ch" aria-live="polite"></span><input class="gag-key" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" tabindex="-1" aria-hidden="true"></div>`;
 document.body.appendChild(box);
-const tv=box.querySelector(".gag-tv"),scr=box.querySelector(".gag-scr"),cv=scr.querySelector("canvas"),ch=box.querySelector(".gag-ch");
+const tv=box.querySelector(".gag-tv"),scr=box.querySelector(".gag-scr"),cv=scr.querySelector("canvas"),ch=box.querySelector(".gag-ch"),key=box.querySelector(".gag-key");
 let cur=null,media=null,raf=0,chT=0;
 
 // 砂嵐
@@ -79,11 +82,15 @@ function open(c){
     if(!c){cur=null;ch.innerHTML="CH <b>--</b>";ch.classList.remove("fade");snowOn();zap()}}
   if(c)tune(c);
 }
-function close(){if(box.hidden)return;tv.classList.remove("on");tv.classList.add("off");clear();
+function close(){if(box.hidden)return;key.blur();tv.classList.remove("on");tv.classList.add("off");clear();
   setTimeout(()=>{box.hidden=true;snowOff();tv.classList.remove("off");cur=null;if(back&&back.focus)try{back.focus()}catch(e){}},matchMedia("(prefers-reduced-motion:reduce)").matches?0:300)}
 
 box.addEventListener("click",e=>{if(e.target===box)close()});
 box.querySelector(".gag-x").addEventListener("click",close);
+// 画面にふれると、スマホではキーボードが出る（何も言わない）
+scr.addEventListener("click",()=>{key.value="";try{key.focus({preventScroll:true})}catch(e){key.focus()}});
+key.addEventListener("keydown",e=>{if(e.key==="Enter")key.blur()});
+key.addEventListener("input",()=>{const m=key.value.match(/[a-z]/ig);key.value="";if(m)tune(m[m.length-1])});
 
 // キーボード
 function busy(t,k){
@@ -102,5 +109,9 @@ addEventListener("keydown",e=>{
   e.preventDefault();open(e.key);
 },true);
 
+// 足もとの「テレビ」
+const tb=document.getElementById("talkBtn");
+if(tb&&tb.parentNode){const b=document.createElement("button");b.type="button";b.className="tbtn";b.id="tvBtn";b.textContent="テレビ";
+  b.addEventListener("click",()=>open(null));tb.parentNode.appendChild(b)}
 window.__tv={open,close};
 })();
