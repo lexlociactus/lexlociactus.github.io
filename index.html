@@ -148,6 +148,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 .talk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;width:min(560px,calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
   background:#000;color:#fff;border:3px double #fff;border-radius:10px;padding:16px 20px 14px;font-family:var(--pixel);font-size:16px;line-height:1.9;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 1px #000,0 12px 40px rgba(0,0,0,.6)}
 .talk p{margin:0;min-height:3.8em;white-space:pre-wrap}
+.talk .sg{display:inline-block;vertical-align:bottom;margin-right:2px}.talk .sg svg{width:30px;height:34px;display:block}.talk .sg.small svg{width:19px;height:22px}.talk .sg.sp{width:12px}
 .talk .next{position:absolute;right:14px;bottom:8px;color:var(--mag);font-size:12px}
 @media (prefers-reduced-motion:no-preference){.talk .next{animation:bob .8s steps(2) infinite}@keyframes bob{50%{transform:translateY(3px)}}}
 .talk .who{position:absolute;top:-13px;left:16px;background:#000;padding:0 8px;font-size:12px;color:var(--mag)}
@@ -492,24 +493,81 @@ document.getElementById('copy').addEventListener('click',()=>{
       if(hold>=HOLD){holding=false;knot=1;R=170;
         for(let i=0;i<120;i++){const a=Math.random()*Math.PI*2,v=1+Math.random()*7;sparks.push({x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:30+Math.random()*50,c:Math.random()<.5?'#ff4fa3':'#fff',d:4+Math.random()*6})}if(window.__beep){window.__beep(1400,.04);for(let i=0;i<12;i++)setTimeout(()=>window.__beep(1800+Math.random()*1500,.012),80+i*30)}
         pts.forEach(p=>{const a=Math.random()*Math.PI*2,v=2+Math.random()*6;p.bx=Math.cos(a)*v;p.by=Math.sin(a)*v});
-        knots++;if(window.__played)window.__played('hold');
-        if(window.__say)setTimeout(()=>window.__say(knots===1?["＊ 糸が ひとつに むすばれた。","＊ ……すぐ ほどけた。"]:["＊ また むすばれた。"]),500)}}
+        knots++;if(window.__played)window.__played('hold');summon();
+        const L=window.__star.LINES;
+        if(window.__say)setTimeout(()=>window.__say(knots===1?["＊ 糸が ひとつに むすばれた。",{star:L[0]},"＊ ……なんて 言ってるかは\n　 わからない。","＊ ……でも、やさしい 声だ。"]:["＊ また むすばれた。",{star:L[(knots-1)%L.length]}]),500)}}
     else R+=(170-R)*.08;
+    if(god)godStep();
     pts.forEach(p=>{p.x+=p.vx+(p.bx||0);p.y+=p.vy+(p.by||0);p.bx=(p.bx||0)*.95;p.by=(p.by||0)*.95;
       if(p.x<0){p.x=0;p.vx=Math.abs(p.vx);p.bx=Math.abs(p.bx||0)}if(p.x>W){p.x=W;p.vx=-Math.abs(p.vx);p.bx=-Math.abs(p.bx||0)}
       if(p.y<0){p.y=0;p.vy=Math.abs(p.vy);p.by=Math.abs(p.by||0)}if(p.y>H){p.y=H;p.vy=-Math.abs(p.vy);p.by=-Math.abs(p.by||0)}});
     draw();
+    if(god&&god.a>0){const at=k=>{const q=god.at[k];return[q.x,q.y]};window.__star.figure(cx,at,god.a,god.s>1.6?1.5:1)}
     sparks.forEach(p=>{if(p.d>0){p.d--;return}p.x+=p.vx;p.y+=p.vy;p.vx*=.96;p.vy=p.vy*.96+.06;p.l--;if(Math.random()<.25)return;cx.fillStyle=p.c;const z=p.l>30?3:p.l>12?2:1;cx.fillRect(p.x,p.y,z,z)});sparks=sparks.filter(p=>p.l>0);
     if(knot>.8){const gr=cx.createRadialGradient(kx,ky,0,kx,ky,420*(1.2-knot));gr.addColorStop(0,`rgba(255,255,255,${(knot-.8)*5})`);gr.addColorStop(.3,`rgba(255,79,163,${(knot-.8)*2.5})`);gr.addColorStop(1,'rgba(255,79,163,0)');cx.fillStyle=gr;cx.fillRect(0,0,W,H)}
     if(knot>0){cx.strokeStyle=`rgba(255,79,163,${knot})`;cx.lineWidth=1;cx.beginPath();cx.arc(kx,ky,(1-knot)*220+4,0,Math.PI*2);cx.stroke();knot-=.02}
     if(!still)requestAnimationFrame(step)}
   let hold=0,holding=false,R=170,knot=0,knots=0,kx=0,ky=0,sparks=[];const HOLD=2.6;
+  // むすばれた点たちが、しばらく 星の守護神の 姿になる。会話が終わると ほどける。
+  let god=null;
+  function summon(){if(god)for(const k in god.at)delete god.at[k].g;const S=window.__star.P,keys=Object.keys(S),s=Math.max(.8,Math.min(H*.78/132,W*.7/84,3.2));
+    while(pts.length<keys.length)pts.push({x:kx,y:ky,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,tmp:1});
+    const ox=Math.max(40*s+8,Math.min(W-48*s-8,kx)),oy=H/2;god={t:0,a:0,s,at:{},tg:{}};
+    keys.forEach((k,i)=>{const p=pts[i];p.g=k;god.at[k]=p;god.tg[k]=[ox+(S[k][0]-96)*s,oy+(S[k][1]-73)*s]})}
+  function godStep(){god.t+=1/60;const t=god.t,talking=window.__talking&&window.__talking();
+    if(!god.end&&t>3&&!talking)god.end=t;
+    god.a=god.end?Math.max(0,1-(t-god.end)/.8):Math.min(1,Math.max(0,(t-.7)/.6));
+    if(!god.end)for(const k in god.at){const p=god.at[k],[x,y]=god.tg[k],f=Math.min(.16,t*.06);p.x+=(x-p.x)*f;p.y+=(y-p.y+Math.sin(t*1.2+x)*.3)*f;p.bx=p.by=0}
+    if(god.end&&god.a<=0){for(const k in god.at){const p=god.at[k];delete p.g;const a=Math.random()*Math.PI*2;p.bx=Math.cos(a)*3;p.by=Math.sin(a)*3}
+      pts=pts.filter(p=>!p.tmp);god=null}}
   hero.addEventListener('pointerdown',e=>{if(still||e.button>0||e.target.closest('button,a'))return;const r=cv.getBoundingClientRect();mx=kx=e.clientX-r.left;my=ky=e.clientY-r.top;holding=true;hold=0});
   hero.addEventListener('pointermove',e=>{if(holding){kx=mx;ky=my}});
   ['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{holding=false}));
   hero.addEventListener('contextmenu',e=>{if(holding)e.preventDefault()});
   size();addEventListener('resize',()=>{size();if(still)draw()});addEventListener('hashchange',()=>setTimeout(()=>{if(!W||!H){size();if(still)draw()}},0));step();
 })();
+// 星の守護神：姿（冠とマントの門番）と、星の文字（3×3の星。上の線が母音、下の線が子音）
+window.__star=(function(){
+  const VOW={a:[0,1],i:[1,2],u:[0,4],e:[2,4],o:[1,4]},CON={k:[3,6],s:[5,8],t:[6,7],n:[7,8],h:[4,7],m:[3,4],y:[4,5],r:[4,6],w:[4,8]};
+  const ROWS={"":"あいうえお",k:"かきくけこ",s:"さしすせそ",t:"たちつてと",n:"なにぬねの",h:"はひふへほ",m:"まみむめも",y:"や_ゆ_よ",r:"らりるれろ",w:"わ___を"},MAP={};
+  for(const c in ROWS)[...ROWS[c]].forEach((ch,i)=>{if(ch!=="_")MAP[ch]=[c,"aiueo"[i]]});
+  const DAK="がかぎきぐくげけごこざさじしずすぜせぞそだたぢちづつでてどとばはびひぶふべへぼほ",HAN="ぱはぴひぷふぺへぽほ",SMALL="ぁあぃいぅうぇえぉおゃやゅゆょよっつ";
+  const pair=(str,ch)=>{for(let i=0;i<str.length;i+=2)if(str[i]===ch)return str[i+1];return null};
+  function spec(ch){let small=false,mark="",b;
+    if((b=pair(SMALL,ch))){small=true;ch=b}
+    if((b=pair(DAK,ch))){mark="d";ch=b}else if((b=pair(HAN,ch))){mark="h";ch=b}
+    if(ch==="ん")return{lines:[],dots:[3,5],small,mark};
+    if(ch==="ー")return{lines:[[3,5]],dots:[],small,mark};
+    if(ch==="。")return{lines:[],dots:[4],small,mark};
+    const m=MAP[ch];if(!m)return null;const lines=[VOW[m[1]]];if(CON[m[0]])lines.push(CON[m[0]]);return{lines,dots:[],small,mark}}
+  function svg(sp){const X=i=>4+i%3*9,Y=i=>6+Math.floor(i/3)*9,on=new Set(sp.dots);sp.lines.forEach(([a,b])=>{on.add(a);on.add(b)});
+    let s='<svg viewBox="0 0 26 30" aria-hidden="true">';
+    for(let i=0;i<9;i++)if(!on.has(i))s+=`<rect x="${X(i)-.5}" y="${Y(i)-.5}" width="1" height="1" fill="#444"/>`;
+    sp.lines.forEach(([a,b])=>s+=`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="#bdbdbd" stroke-width="1"/>`);
+    on.forEach(i=>s+=`<rect x="${X(i)-1.5}" y="${Y(i)-1.5}" width="3" height="3" fill="#fff"/>`);
+    if(sp.mark==="d")s+='<rect x="23" y="0" width="3" height="3" fill="#fff"/>';
+    if(sp.mark==="h")s+='<circle cx="24.5" cy="1.5" r="2" fill="none" stroke="#fff"/>';
+    return s+"</svg>"}
+  function html(ch){if(ch===" ")return'<span class="sg sp"></span>';const sp=spec(ch);return sp?`<span class="sg${sp.small?" small":""}">${svg(sp)}</span>`:""}
+  // canvas に小さく書く（u=星の間隔）
+  function draw(cx,text,x,y,u,a){[...text].forEach(ch=>{if(ch===" "){x+=u*2;return}const sp=spec(ch);if(!sp)return;const k=sp.small?.65:1,v=u*k,yy=y+(1-k)*u*2,P=i=>[x+i%3*v,yy+Math.floor(i/3)*v];
+    cx.strokeStyle=`rgba(237,237,237,${a*.7})`;cx.lineWidth=1;cx.beginPath();const on=new Set(sp.dots);
+    sp.lines.forEach(([p,q])=>{on.add(p);on.add(q);const A=P(p),B=P(q);cx.moveTo(Math.round(A[0])+.5,Math.round(A[1])+.5);cx.lineTo(Math.round(B[0])+.5,Math.round(B[1])+.5)});cx.stroke();
+    const z=u>=4&&!sp.small?2:1;cx.fillStyle=`rgba(255,255,255,${a})`;on.forEach(i=>{const A=P(i);cx.fillRect(Math.round(A[0])-(z>1?.5:0),Math.round(A[1])-(z>1?.5:0),z,z)});
+    if(sp.mark)cx.fillRect(Math.round(x+v*2.6),Math.round(yy-v*.5),1,1);x+=v*2+u*1.6})}
+  // 姿：冠の三つ星・頭・肩・胸・マントの裾・マントの星5つ・杖（200×150 の空での座標）
+  const P={k1:[86,16],k2:[96,8],k3:[106,16],h:[96,30],ls:[78,44],rs:[114,44],c:[96,60],m1:[60,132],m2:[78,136],m3:[96,138],m4:[114,136],m5:[132,132],
+    s1:[84,80],s2:[106,88],s3:[90,106],s4:[112,114],s5:[98,124],st:[140,26],sb:[140,136]};
+  const E=[["k1","k2"],["k2","k3"],["k1","h"],["k3","h"],["h","ls"],["h","rs"],["ls","m1"],["rs","m5"],["m1","m2"],["m2","m3"],["m3","m4"],["m4","m5"],["ls","c"],["rs","c"],["c","m2"],["c","m4"],["rs","st"],["st","sb"]];
+  const BIG=["k1","k2","k3","st"];
+  // 姿を描く。at(k)=その点の画面上の位置、a=濃さ、z=点の大きさ
+  function figure(cx,at,a,z){z=z||1;cx.strokeStyle=`rgba(237,237,237,${a*.42})`;cx.lineWidth=1;cx.beginPath();
+    E.forEach(([p,q])=>{const A=at(p),B=at(q);cx.moveTo(A[0],A[1]);cx.lineTo(B[0],B[1])});cx.stroke();
+    for(const k in P){const [x,y]=at(k),soul=/^s\d/.test(k),al=a*(soul?.6:(Math.random()<.08?.45:1));cx.fillStyle=`rgba(237,237,237,${al})`;
+      cx.fillRect(x-z,y-z,z*2+1,z*2+1);if(BIG.includes(k)){cx.globalAlpha=al*.6;cx.fillRect(x-z*3,y,z*6+1,1);cx.fillRect(x,y-z*3,1,z*6+1);cx.globalAlpha=1}}
+    const [hx,hy]=at("h"),d=Math.max(2,z*2);cx.fillStyle=`rgba(255,79,163,${a})`;cx.fillRect(hx-d*2.5,hy,d,d);cx.fillRect(hx+d*1.5,hy,d,d)}
+  const LINES=["おおきく なったな。","ちゃんと たべてるか。","むりは するなよ。","また おいで。"];
+  return{spec,html,draw,P,E,figure,LINES}})();
 // 会話と、きらりと光るもの
 (function(){
   const talk=document.getElementById('talk'),txt=document.getElementById('talkText'),opts=document.getElementById('talkOpts');
@@ -517,12 +575,18 @@ document.getElementById('copy').addEventListener('click',()=>{
   let queue=[],typing=null,full="",sound=false,ac=null,onDone=null,choosing=false,afterFn=null;
   function blip(){if(!sound)return;try{ac=window.__audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=(talk.querySelector('.who').textContent==="NAA"?940:660)+Math.random()*80;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.03)}catch(e){}}
   function runAfter(){const f=afterFn;afterFn=null;if(f)f()}
-  function type(line,after,other){if(!other&&window.__wanLine)window.__wanLine(line);full=line;txt.textContent="";clearInterval(typing);opts.hidden=true;afterFn=after||null;
+  let gfull=null;
+  // 星の守護神のことば：星の文字を ひと文字ずつ 打つ
+  function gtype(line){gfull=[...line].map(window.__star.html).join("");full="";txt.innerHTML="";clearInterval(typing);opts.hidden=true;afterFn=null;
+    if(still){txt.innerHTML=gfull;return}const cs=[...line];let i=0;
+    typing=setInterval(()=>{txt.insertAdjacentHTML("beforeend",window.__star.html(cs[i]));if(cs[i]!==" ")blip();if(++i>=cs.length){clearInterval(typing);typing=null}},140)}
+  function type(line,after,other){gfull=null;if(!other&&window.__wanLine)window.__wanLine(line);full=line;txt.textContent="";clearInterval(typing);opts.hidden=true;afterFn=after||null;
     if(still){txt.textContent=full;runAfter();return}
     let i=0;typing=setInterval(()=>{txt.textContent=full.slice(0,++i);if(i%2)blip();if(i>=full.length){clearInterval(typing);typing=null;runAfter()}},38)}
   // {who,t} の形なら わんわん以外（ヨーなど）が話す
   const whoEl=talk.querySelector('.who');
   function show(item){
+    if(item&&item.star){choosing=false;whoEl.textContent="？？？";gtype(item.star);return}
     if(item&&item.who){choosing=false;whoEl.textContent=item.who;type(item.t,null,true);return}
     whoEl.textContent="WANWAN";
     if(typeof item==="string"){choosing=false;type(item);return}
@@ -534,7 +598,7 @@ document.getElementById('copy').addEventListener('click',()=>{
   }
   function say(lines,done){queue=lines.slice();onDone=done||null;talk.hidden=false;show(queue.shift())}
   function advance(){
-    if(typing){clearInterval(typing);typing=null;txt.textContent=full;runAfter();return}
+    if(typing){clearInterval(typing);typing=null;if(gfull!==null)txt.innerHTML=gfull;else txt.textContent=full;runAfter();return}
     if(choosing)return;
     if(queue.length){show(queue.shift());return}
     talk.hidden=true;const d=onDone;onDone=null;if(d)d()}
@@ -712,17 +776,16 @@ document.getElementById('copy').addEventListener('click',()=>{
       if(t<1.25){const d=ease(t/.6),r=6+Math.max(0,t-.6)*18+Math.sin(t*30)*(t>.9?1.2:0),y=-20+(ty-22-r-(-20))*d;
         ball(cx,160+Math.sin(t*4)*3,y,r,t>1?MAG:INK);cx.fillStyle=SUB;cx.fillRect(160,y+r*1.08+2,1,10)}
       else if(t<1.6)txt(cx,"パン",160,ty-20,INK,"center",16)}},
-    // 星の守護神：点と線で できた巨人が、イカヅチを落とす
+    // 星の守護神（冠とマントの門番）：星が集まって 姿になり、星の文字で「まかせろ。」と言って、杖の先から イカヅチを落とす
     hold:{D:2.4,T:1.6,boom:g=>{g.fx.fl=1;g.fx.sh=10},draw:(g,cx,t,ty)=>{
-      const al=Math.min(1,t/.6)*(t>2?Math.max(0,(2.4-t)/.4):1),arm=ease((t-.7)/.4);
-      const P={h:[60,16],n:[60,26],ls:[46,30],rs:[74,30],le:[38,48],re:[82-arm*4,44-arm*26],lh:[34,64],rh:[86-arm*2,56-arm*52],w:[60,58],lk:[50,74],rk:[70,74],lf:[46,92],rf:[74,92]};
-      const E=[["h","n"],["n","ls"],["n","rs"],["ls","le"],["le","lh"],["rs","re"],["re","rh"],["n","w"],["ls","w"],["rs","w"],["w","lk"],["w","rk"],["lk","lf"],["rk","rf"]];
-      cx.strokeStyle=`rgba(237,237,237,${al*.45})`;cx.lineWidth=1;cx.beginPath();E.forEach(([a,b])=>{cx.moveTo(P[a][0]+.5,P[a][1]+.5);cx.lineTo(P[b][0]+.5,P[b][1]+.5)});cx.stroke();
-      Object.values(P).forEach(([x,y])=>{cx.fillStyle=`rgba(237,237,237,${al*(Math.random()<.15?.4:1)})`;cx.fillRect(x-1,y-1,3,3)});
-      cx.fillStyle=`rgba(255,79,163,${al})`;cx.fillRect(57,14,2,2);cx.fillRect(62,14,2,2);
-      if(t>1.3&&t<1.8){const fl=Math.random()<.5;cx.strokeStyle=fl?"#fff":MAG;cx.lineWidth=2;cx.beginPath();let x=P.rh[0],y=P.rh[1];cx.moveTo(x,y);cx.lineTo(x+2,0);
-        cx.stroke();cx.beginPath();x=R(150,170);y=0;cx.moveTo(x,y);const n=7;for(let i=1;i<=n;i++){x=i<n?160+R(-12,12):160;y=ty*i/n;cx.lineTo(x,y)}cx.stroke();
-        cx.fillStyle=MAG;cx.fillRect(P.rh[0]-3,P.rh[1]-3,7,7);
+      const S=window.__star,al=t>2?Math.max(0,(2.4-t)/.4):1,up=ease((t-.7)/.35)*(1-ease((t-1.8)/.4)),gather=ease(t/.8);
+      const at=k=>{const [x,y]=S.P[k],i=Object.keys(S.P).indexOf(k),fx=60+(x-96)*.62,fy=6+(y-6)*.62-((k==="st"||k==="sb")?up*6:k==="rs"?up*2:0)+(k[0]==="m"?0:Math.sin(t*2+i)*.4),
+        sx=(i*53)%W,sy=(i*29)%H;return[Math.round(sx+(fx+(k[0]==="m"?Math.sin(t*2.4+i):0)-sx)*gather)+.5,Math.round(sy+(fy-sy)*gather)+.5]};
+      S.figure(cx,at,al*Math.min(1,t/.5));
+      if(t>.35&&t<1.3)S.draw(cx,"まかせろ。".slice(0,Math.ceil((t-.35)/.12)),98,5,4,Math.min(1,(1.3-t)*4));
+      if(t>1.3&&t<1.8){const [sx,sy]=at("st"),fl=Math.random()<.5;cx.strokeStyle=fl?"#fff":MAG;cx.lineWidth=2;cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(sx+2,0);
+        cx.stroke();cx.beginPath();let x=R(150,170),y=0;cx.moveTo(x,y);const n=7;for(let i=1;i<=n;i++){x=i<n?160+R(-12,12):160;y=ty*i/n;cx.lineTo(x,y)}cx.stroke();
+        cx.fillStyle=MAG;cx.fillRect(sx-3,sy-3,7,7);
         if(t<1.6)cx.fillStyle="rgba(255,255,255,.25)",cx.fillRect(0,0,W,H)}}},
     // ヨー：のけぞって歩いてきて、頭から倒れる
     kanpai:{D:2.6,T:1.75,draw:(g,cx,t,ty)=>{
