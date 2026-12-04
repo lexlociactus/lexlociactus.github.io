@@ -587,7 +587,7 @@ window.__star=(function(){
   const talk=document.getElementById('talk'),txt=document.getElementById('talkText'),opts=document.getElementById('talkOpts');
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let queue=[],typing=null,full="",sound=false,ac=null,onDone=null,choosing=false,afterFn=null;
-  function blip(){if(!sound)return;try{ac=window.__audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=(talk.querySelector('.who').textContent==="NAA"?940:660)+Math.random()*80;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.03)}catch(e){}}
+  function blip(){if(!sound)return;try{ac=window.__audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=(talk.querySelector('.who').textContent==="NAH"?940:660)+Math.random()*80;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.03)}catch(e){}}
   function runAfter(){const f=afterFn;afterFn=null;if(f)f()}
   let gfull=null;
   // 星の守護神のことば：星の文字を ひと文字ずつ 打つ
@@ -645,7 +645,7 @@ window.__star=(function(){
   };
   // 「はなしかける」：いるページによって、話すことが変わる。話すたびに次の話題へ。
   const TALK={
-    home:[["＊ ここは 入り口。"],["＊ 背景の 点たちは\n　 ひとなつっこいらしい。"],["＊ いまは 修士2年。\n　 駒場の研究室で 実験の毎日。"],["＊ ひまがあれば 本を読んで、\n　 おいしいものを たべている。"],["＊ ……ナーは よく しゃべる。","＊ ……おれの ぶんまで。",{who:"NAA",t:"＊ わんわんは しゃべらないから\n　 ちょうど いいの。"}]],
+    home:[["＊ ここは 入り口。"],["＊ 背景の 点たちは\n　 ひとなつっこいらしい。"],["＊ いまは 修士2年。\n　 駒場の研究室で 実験の毎日。"],["＊ ひまがあれば 本を読んで、\n　 おいしいものを たべている。"],["＊ ……ナーは よく しゃべる。","＊ ……おれの ぶんまで。",{who:"NAH",t:"＊ わんわんは しゃべらないから\n　 ちょうど いいの。"}]],
     diary:[["＊ 日記は ときどき ふえる。"],["＊ 2026年の3月は\n　 いそがしかった みたいだ。"],["＊ 喫煙所での 不定期な邂逅……。","＊ ……なんだか いいね。"],["＊ 人生設計は 6つも あるらしい。","＊ ぜんぶ やるつもり らしい。"]],
     projects:[["＊ 読書会と DJ は\n　 まだ 準備中らしい。"],["＊ ルジャンドルと レーベンシュテインを\n　 すこしずつ 訳している。"],["＊ 気になるものは\n　 OPEN から 中に入れる。"]],
     "komaba-gig":[["＊ 駒場で 音が鳴っていた\n　 2回ぶんの 記録。"],["＊ 写真は まだ 届いていない。"]],
