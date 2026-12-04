@@ -1,5 +1,5 @@
 // A〜Z のテレビ。キーボードの文字を押すと、その文字のチャンネルの動画が映る。
-// スマホは足もとの「テレビ」から開き、下に並んだ A〜Z を押して合わせる。
+// スマホは足もとの「テレビ」から開き、画面にふれるとキーボードが出る。
 // 動画の登録は下の GAGS に書く。
 //   手持ちの動画ファイル: a:{src:"gag/a.mp4"}
 //   YouTube:            a:{yt:"動画ID", start:秒, end:秒}  （start と end は省略可）
@@ -12,7 +12,7 @@ const GAGS=Object.assign({
 const L="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const css=`
 .gag{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:16px}
-.gag-tv{position:relative;width:min(600px,100%);min-width:0;background:#0b0b0b;border:1px solid #2a2a2a;border-radius:20px;padding:16px 16px 12px;box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 0 0 4px #050505}
+.gag-tv{position:relative;width:min(600px,100%);min-width:0;background:#0b0b0b;border:1px solid #2a2a2a;border-radius:20px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 0 0 4px #050505}
 .gag-scr{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px/18px;overflow:hidden;box-shadow:inset 0 0 40px rgba(255,255,255,.06)}
 .gag-scr>*{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .gag-scr video{object-fit:contain;background:#000}
@@ -21,12 +21,7 @@ const css=`
 .gag-ch{position:absolute;top:10px;right:14px;z-index:2;font-family:var(--pixel);font-size:22px;letter-spacing:.08em;color:#fff;text-shadow:0 0 6px rgba(255,255,255,.5);pointer-events:none;transition:opacity .6s}
 .gag-ch.fade{opacity:0}
 .gag-ch b{font-weight:400;color:var(--mag)}
-.gag-dial{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;margin-top:12px}
-.gag-dial button{min-width:0;height:34px;background:none;border:0;border-bottom:1px solid transparent;color:#3a3a3a;font-family:var(--pixel);font-size:16px;cursor:pointer;padding:0;touch-action:manipulation}
-.gag-dial button.seen{color:var(--sub)}
-.gag-dial button:hover{color:var(--ink)}
-.gag-dial button[aria-current="true"]{color:#fff;border-bottom-color:var(--mag)}
-.gag-dial button:focus-visible{outline:1px solid var(--mag);outline-offset:-2px}
+.gag-key{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
 .gag-x{position:absolute;top:-12px;right:-6px;width:32px;height:32px;border-radius:50%;background:#000;border:1px solid #2a2a2a;color:var(--sub);font:14px/1 var(--mono);cursor:pointer}
 .gag-x:hover{color:#fff;border-color:var(--mag)}
 @media (prefers-reduced-motion:no-preference){
@@ -37,13 +32,11 @@ const css=`
 }`;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 
-let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem("gagSeen")||"[]"))}catch(e){}
 const box=document.createElement("div");box.className="gag";box.hidden=true;
 box.setAttribute("role","dialog");box.setAttribute("aria-label","テレビ");
-box.innerHTML=`<div class="gag-tv"><button type="button" class="gag-x" aria-label="けす">×</button><div class="gag-scr"><canvas width="160" height="90" aria-hidden="true"></canvas></div><span class="gag-ch" aria-live="polite"></span><div class="gag-dial">${L.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join("")}</div></div>`;
+box.innerHTML=`<div class="gag-tv"><button type="button" class="gag-x" aria-label="けす">×</button><div class="gag-scr"><canvas width="160" height="90" aria-hidden="true"></canvas></div><span class="gag-ch" aria-live="polite"></span><input class="gag-key" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" tabindex="-1" aria-hidden="true"></div>`;
 document.body.appendChild(box);
-const tv=box.querySelector(".gag-tv"),scr=box.querySelector(".gag-scr"),cv=scr.querySelector("canvas"),ch=box.querySelector(".gag-ch"),dial=box.querySelector(".gag-dial");
-const btns=[...dial.children];
+const tv=box.querySelector(".gag-tv"),scr=box.querySelector(".gag-scr"),cv=scr.querySelector("canvas"),ch=box.querySelector(".gag-ch"),key=box.querySelector(".gag-key");
 let cur=null,media=null,raf=0,chT=0;
 
 // 砂嵐
@@ -59,15 +52,12 @@ function zap(){const ac=window.__audio&&window.__audio();if(!ac)return;try{
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
   f.type="bandpass";f.frequency.value=2400;v.gain.value=.12;s.buffer=b;s.connect(f).connect(v).connect(ac.destination);s.start()}catch(e){}}
 
-function paintDial(){btns.forEach(b=>{b.classList.toggle("seen",seen.has(b.dataset.c));b.setAttribute("aria-current",String(b.dataset.c===cur))})}
 function clear(){if(media){if(media.pause)try{media.pause()}catch(e){}media.remove();media=null}}
 
 function tune(c){
   c=c.toUpperCase();if(c===cur&&media)return;
   cur=c;clear();snowOn();zap();
-  seen.add(c);try{localStorage.setItem("gagSeen",JSON.stringify([...seen]))}catch(e){}
   ch.innerHTML=`CH <b>${c}</b>`;ch.classList.remove("fade");clearTimeout(chT);
-  paintDial();
   const s=GAGS[c.toLowerCase()];
   if(!s)return; // 空きチャンネルは砂嵐のまま
   const myC=c;
@@ -75,7 +65,6 @@ function tune(c){
     if(s.src){const v=document.createElement("video");v.src=s.src;v.playsInline=true;v.setAttribute("playsinline","");v.controls=false;v.preload="auto";
       v.addEventListener("playing",()=>{snowOff();chT=setTimeout(()=>ch.classList.add("fade"),1500)});
       v.addEventListener("ended",()=>{clear();snowOn();ch.classList.remove("fade")});
-      v.addEventListener("click",()=>{v.paused?v.play():v.pause()});
       scr.appendChild(v);media=v;const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{})})}
     else if(s.yt){const f=document.createElement("iframe");
       const q=new URLSearchParams({autoplay:"1",playsinline:"1",rel:"0",modestbranding:"1"});if(s.start)q.set("start",s.start);if(s.end)q.set("end",s.end);
@@ -87,16 +76,19 @@ function tune(c){
 
 let back=null;
 function open(c){
-  if(box.hidden){back=document.activeElement;box.hidden=false;tv.classList.remove("off");tv.classList.remove("on");void tv.offsetWidth;tv.classList.add("on");paintDial();
+  if(box.hidden){back=document.activeElement;box.hidden=false;tv.classList.remove("off");tv.classList.remove("on");void tv.offsetWidth;tv.classList.add("on");
     if(!c){cur=null;ch.innerHTML="CH <b>--</b>";ch.classList.remove("fade");snowOn();zap()}}
   if(c)tune(c);
 }
-function close(){if(box.hidden)return;tv.classList.remove("on");tv.classList.add("off");clear();
+function close(){if(box.hidden)return;key.blur();tv.classList.remove("on");tv.classList.add("off");clear();
   setTimeout(()=>{box.hidden=true;snowOff();tv.classList.remove("off");cur=null;if(back&&back.focus)try{back.focus()}catch(e){}},matchMedia("(prefers-reduced-motion:reduce)").matches?0:300)}
 
 box.addEventListener("click",e=>{if(e.target===box)close()});
 box.querySelector(".gag-x").addEventListener("click",close);
-dial.addEventListener("click",e=>{const b=e.target.closest("button");if(b)tune(b.dataset.c)});
+// 画面にふれると、スマホではキーボードが出る（何も言わない）
+scr.addEventListener("click",()=>{key.value="";try{key.focus({preventScroll:true})}catch(e){key.focus()}});
+key.addEventListener("keydown",e=>{if(e.key==="Enter")key.blur()});
+key.addEventListener("input",()=>{const m=key.value.match(/[a-z]/ig);key.value="";if(m)tune(m[m.length-1])});
 
 // キーボード
 function busy(t,k){
