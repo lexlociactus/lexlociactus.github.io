@@ -517,10 +517,14 @@ document.getElementById('copy').addEventListener('click',()=>{
   let queue=[],typing=null,full="",sound=false,ac=null,onDone=null,choosing=false,afterFn=null;
   function blip(){if(!sound)return;try{ac=window.__audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=660+Math.random()*80;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.03)}catch(e){}}
   function runAfter(){const f=afterFn;afterFn=null;if(f)f()}
-  function type(line,after){if(window.__wanLine)window.__wanLine(line);full=line;txt.textContent="";clearInterval(typing);opts.hidden=true;afterFn=after||null;
+  function type(line,after,other){if(!other&&window.__wanLine)window.__wanLine(line);full=line;txt.textContent="";clearInterval(typing);opts.hidden=true;afterFn=after||null;
     if(still){txt.textContent=full;runAfter();return}
     let i=0;typing=setInterval(()=>{txt.textContent=full.slice(0,++i);if(i%2)blip();if(i>=full.length){clearInterval(typing);typing=null;runAfter()}},38)}
+  // {who,t} の形なら わんわん以外（ヨーなど）が話す
+  const whoEl=talk.querySelector('.who');
   function show(item){
+    if(item&&item.who){choosing=false;whoEl.textContent=item.who;type(item.t,null,true);return}
+    whoEl.textContent="WANWAN";
     if(typeof item==="string"){choosing=false;type(item);return}
     // 選択肢つきのセリフ
     choosing=true;
@@ -825,7 +829,12 @@ document.getElementById('copy').addEventListener('click',()=>{
         if(g.ph==="wait"){const f=g.lt<0;g.ph="over";g.early=true;g.lt=4;beep(90,.2);say(f?["＊ ……前に かたむいた だけだ。"]:["＊ まだ 差し出していない。"]);return}
         if(g.ph==="go"){g.ms=Math.round(g.pt*1000);g.early=false;g.ph="over";g.ck=0;beep(880,.06);
           if(!rec.kanpaiBest||g.ms<rec.kanpaiBest){rec.kanpaiBest=g.ms;save()}window.__played('kanpai');
-          say(g.ms<250?["＊ かんぱい！","＊ 可及的速やかに。\n　 "+(g.ms/1000).toFixed(3)+"秒。"]:["＊ かんぱい！","＊ "+(g.ms/1000).toFixed(3)+"秒。"])}},
+          rec.kanpaiN=(rec.kanpaiN||0)+1;save();
+          const L=g.ms<250?["＊ かんぱい！","＊ 可及的速やかに。\n　 "+(g.ms/1000).toFixed(3)+"秒。"]:["＊ かんぱい！","＊ "+(g.ms/1000).toFixed(3)+"秒。"];
+          // ヨーと 3回 かんぱいすると、ルジャンドルの話を するようになる
+          const LG=["＊ 訳は すすんでいるかね。","＊ ……ゆっくりで いい。\n　 ルジャンドルは 逃げない。"],n=rec.kanpaiN;
+          if(n===3||n===4)L.push({who:"YO",t:LG[n-3]});else if(n>4&&Math.random()<.25)L.push({who:"YO",t:LG[Math.floor(Math.random()*2)]});
+          say(L)}},
       step:(g,dt)=>{
         if(g.ph==="wait"){g.pt+=dt;g.lt=g.pt>g.feint&&g.pt<g.feint+.55?-5:4;
           if(g.pt>=g.wait){g.ph="go";g.pt=0;g.lt=2;beep(660,.04)}}
