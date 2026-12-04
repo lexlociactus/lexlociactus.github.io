@@ -143,6 +143,12 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 .opts button:focus-visible{outline:none}
 .found i{font-style:normal;color:var(--line)}
 .found i.on{color:var(--mag)}
+/* あそびの進みぐあい（なにがあるかは言わない） */
+.prog{display:inline-flex;gap:10px;align-items:center;color:var(--sub)}
+.prog .bar{position:relative;display:block;width:96px;height:3px;background:var(--line);overflow:hidden}
+.prog .bar b{position:absolute;inset:0 auto 0 0;width:0;background:var(--mag);transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.prog #progNum{min-width:3.2em;text-align:left;font-variant-numeric:tabular-nums}
+.prog.full #progNum{color:var(--mag)}
 
 /* 会話ウィンドウ */
 .talk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;width:min(560px,calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
@@ -392,6 +398,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 </section>
 
 <footer class="mono"><span class="found" aria-label="FOUND">FOUND <span id="foundDots" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span></span>
+<span class="prog" id="prog" role="img" aria-label="PLAY 0%">PLAY <span class="bar" aria-hidden="true"><b id="progBar"></b></span><span id="progNum" aria-hidden="true">0%</span></span>
 <span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="tbtn" id="talkBtn">はなしかける</button><button type="button" class="tbtn" id="soundBtn" aria-pressed="false">おと：OFF</button></span>
 <span>© 2025–2026 SHUTO TAKAHASHI All Rights Reserved</span><span>SINCE 2025.03.19</span></footer>
 <div class="talk" id="talk" role="dialog" aria-live="polite" aria-label="会話" hidden><span class="who" hidden></span><p id="talkText"></p><div class="opts" id="talkOpts" hidden></div><span class="next" aria-hidden="true">▼</span></div>
@@ -676,7 +683,14 @@ window.__star=(function(){
   const W=320,H=96,MAG="#ff4fa3",INK="#ededed",SUB="#5a5a5a";
   const say=(l)=>window.__say&&window.__say(l), beep=(f,d)=>window.__beep&&window.__beep(f,d);
   let rec={};try{rec=JSON.parse(localStorage.getItem('plays')||'{}')}catch(e){}
-  function save(){try{localStorage.setItem('plays',JSON.stringify(rec))}catch(e){}}
+  function save(){try{localStorage.setItem('plays',JSON.stringify(rec))}catch(e){}progress()}
+  // 進みぐあい：遊びごとの到達度（自己ベストも少しずつ数える）の平均。中身は見せない。
+  function progress(){
+    const v=[rec.hold?1:0,Math.min(1,(rec.rabbitBest||0)/10)||(rec.rabbit?1:0),rec.balloon?1:0,rec.kanpai?1:0,Math.min(1,(rec.karateBest||0)/9)];
+    const pc=Math.floor(v.reduce((a,b)=>a+b,0)/v.length*100),el=document.getElementById('prog');if(!el)return;
+    document.getElementById('progBar').style.width=pc+'%';document.getElementById('progNum').textContent=pc+'%';
+    el.setAttribute('aria-label','PLAY '+pc+'%');el.classList.toggle('full',pc>=100)}
+  progress();
   window.__played=function(k){if(rec[k])return;rec[k]=1;save();
     if(["hold","karate","rabbit","balloon","kanpai"].every(x=>rec[x]))setTimeout(()=>say(["＊ ……ひととおり あそんだね。","＊ ボタンひとつで\n　 けっこう いろいろ できる。"]),2600)};
   const txt=(cx,t,x,y,c,al,sz)=>{cx.fillStyle=c||INK;cx.font=(sz||12)+'px "DotGothic16",monospace';cx.textAlign=al||"left";cx.textBaseline="middle";cx.fillText(t,x,y)};
