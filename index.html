@@ -684,9 +684,9 @@ window.__star=(function(){
   const say=(l)=>window.__say&&window.__say(l), beep=(f,d)=>window.__beep&&window.__beep(f,d);
   let rec={};try{rec=JSON.parse(localStorage.getItem('plays')||'{}')}catch(e){}
   function save(){try{localStorage.setItem('plays',JSON.stringify(rec))}catch(e){}progress()}
-  // 進みぐあい：遊びごとの到達度（自己ベストも少しずつ数える）の平均。中身は見せない。
+  // 進みぐあい：遊びごとの到達度の平均（瓦割りだけ自己ベストで少しずつ）。中身は見せない。
   function progress(){
-    const v=[rec.hold?1:0,Math.min(1,(rec.rabbitBest||0)/10)||(rec.rabbit?1:0),rec.balloon?1:0,rec.kanpai?1:0,Math.min(1,(rec.karateBest||0)/9)];
+    const v=[rec.hold?1:0,rec.rabbit?1:0,rec.balloon?1:0,rec.kanpai?1:0,Math.min(1,(rec.karateBest||0)/9)];
     const pc=Math.floor(v.reduce((a,b)=>a+b,0)/v.length*100),el=document.getElementById('prog');if(!el)return;
     document.getElementById('progBar').style.width=pc+'%';document.getElementById('progNum').textContent=pc+'%';
     el.setAttribute('aria-label','PLAY '+pc+'%');el.classList.toggle('full',pc>=100)}
