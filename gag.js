@@ -1,5 +1,5 @@
 // A〜Z のテレビ。キーボードの文字を押すと、その文字のチャンネルの動画が映る。
-// スマホは足もとの「テレビ」から開き、下のダイヤルを指で回して合わせる。
+// スマホは足もとの「テレビ」から開き、下に並んだ A〜Z を押して合わせる。
 // 動画の登録は下の GAGS に書く。
 //   手持ちの動画ファイル: a:{src:"gag/a.mp4"}
 //   YouTube:            a:{yt:"動画ID", start:秒, end:秒}  （start と end は省略可）
@@ -21,10 +21,10 @@ const css=`
 .gag-ch{position:absolute;top:10px;right:14px;z-index:2;font-family:var(--pixel);font-size:22px;letter-spacing:.08em;color:#fff;text-shadow:0 0 6px rgba(255,255,255,.5);pointer-events:none;transition:opacity .6s}
 .gag-ch.fade{opacity:0}
 .gag-ch b{font-weight:400;color:var(--mag)}
-.gag-dial{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:12px;padding:4px calc(50% - 18px);-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
-.gag-dial::-webkit-scrollbar{display:none}
-.gag-dial button{flex:0 0 36px;height:36px;scroll-snap-align:center;background:none;border:0;border-bottom:1px solid transparent;color:#3a3a3a;font-family:var(--pixel);font-size:16px;cursor:pointer;padding:0}
+.gag-dial{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;margin-top:12px}
+.gag-dial button{min-width:0;height:34px;background:none;border:0;border-bottom:1px solid transparent;color:#3a3a3a;font-family:var(--pixel);font-size:16px;cursor:pointer;padding:0;touch-action:manipulation}
 .gag-dial button.seen{color:var(--sub)}
+.gag-dial button:hover{color:var(--ink)}
 .gag-dial button[aria-current="true"]{color:#fff;border-bottom-color:var(--mag)}
 .gag-dial button:focus-visible{outline:1px solid var(--mag);outline-offset:-2px}
 .gag-x{position:absolute;top:-12px;right:-6px;width:32px;height:32px;border-radius:50%;background:#000;border:1px solid #2a2a2a;color:var(--sub);font:14px/1 var(--mono);cursor:pointer}
@@ -44,7 +44,7 @@ box.innerHTML=`<div class="gag-tv"><button type="button" class="gag-x" aria-labe
 document.body.appendChild(box);
 const tv=box.querySelector(".gag-tv"),scr=box.querySelector(".gag-scr"),cv=scr.querySelector("canvas"),ch=box.querySelector(".gag-ch"),dial=box.querySelector(".gag-dial");
 const btns=[...dial.children];
-let cur=null,media=null,raf=0,chT=0,dialLock=0;
+let cur=null,media=null,raf=0,chT=0;
 
 // 砂嵐
 const g=cv.getContext("2d"),img=g.createImageData(160,90);
@@ -60,8 +60,6 @@ function zap(){const ac=window.__audio&&window.__audio();if(!ac)return;try{
   f.type="bandpass";f.frequency.value=2400;v.gain.value=.12;s.buffer=b;s.connect(f).connect(v).connect(ac.destination);s.start()}catch(e){}}
 
 function paintDial(){btns.forEach(b=>{b.classList.toggle("seen",seen.has(b.dataset.c));b.setAttribute("aria-current",String(b.dataset.c===cur))})}
-function centerDial(c,smooth){const b=btns[L.indexOf(c)];if(!b)return;dialLock=Date.now()+700;
-  dial.scrollTo({left:b.offsetLeft-dial.clientWidth/2+b.offsetWidth/2,behavior:smooth?"smooth":"auto"})}
 function clear(){if(media){if(media.pause)try{media.pause()}catch(e){}media.remove();media=null}}
 
 function tune(c){
@@ -69,7 +67,7 @@ function tune(c){
   cur=c;clear();snowOn();zap();
   seen.add(c);try{localStorage.setItem("gagSeen",JSON.stringify([...seen]))}catch(e){}
   ch.innerHTML=`CH <b>${c}</b>`;ch.classList.remove("fade");clearTimeout(chT);
-  paintDial();centerDial(c,true);
+  paintDial();
   const s=GAGS[c.toLowerCase()];
   if(!s)return; // 空きチャンネルは砂嵐のまま
   const myC=c;
@@ -90,8 +88,7 @@ function tune(c){
 let back=null;
 function open(c){
   if(box.hidden){back=document.activeElement;box.hidden=false;tv.classList.remove("off");tv.classList.remove("on");void tv.offsetWidth;tv.classList.add("on");paintDial();
-    if(!c){cur=null;ch.innerHTML="CH <b>--</b>";ch.classList.remove("fade");snowOn();zap();requestAnimationFrame(()=>centerDial("A",false))}
-    else requestAnimationFrame(()=>centerDial(c,false))}
+    if(!c){cur=null;ch.innerHTML="CH <b>--</b>";ch.classList.remove("fade");snowOn();zap()}}
   if(c)tune(c);
 }
 function close(){if(box.hidden)return;tv.classList.remove("on");tv.classList.add("off");clear();
@@ -100,11 +97,6 @@ function close(){if(box.hidden)return;tv.classList.remove("on");tv.classList.add
 box.addEventListener("click",e=>{if(e.target===box)close()});
 box.querySelector(".gag-x").addEventListener("click",close);
 dial.addEventListener("click",e=>{const b=e.target.closest("button");if(b)tune(b.dataset.c)});
-// 指でダイヤルを回して、止まった所に合わせる
-let sT=0;dial.addEventListener("scroll",()=>{clearTimeout(sT);sT=setTimeout(()=>{if(Date.now()<dialLock)return;
-  const mid=dial.scrollLeft+dial.clientWidth/2;let best=null,bd=1e9;
-  btns.forEach(b=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid);if(d<bd){bd=d;best=b}});
-  if(best&&best.dataset.c!==cur)tune(best.dataset.c)},160)},{passive:true});
 
 // キーボード
 function busy(t,k){
