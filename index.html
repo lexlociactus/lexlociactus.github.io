@@ -607,7 +607,7 @@ window.__star=(function(){
     setWho("");
     if(nGlints()>=5&&item!==WEL&&!onDone&&!queue.includes(REVEAL))queue.push(REVEAL)}
   function show(item){
-    if(item&&item.star){choosing=false;setWho("？？？");gtype(item.star);return}
+    if(item&&item.star){choosing=false;setWho("LAH");gtype(item.star);return}
     if(item&&item.who){choosing=false;setWho(item.who);type(hush(item.t),null,true);return}
     voice(item);
     if(typeof item==="string"){choosing=false;type(item);return}
