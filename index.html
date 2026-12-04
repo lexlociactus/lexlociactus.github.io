@@ -515,7 +515,7 @@ document.getElementById('copy').addEventListener('click',()=>{
   const talk=document.getElementById('talk'),txt=document.getElementById('talkText'),opts=document.getElementById('talkOpts');
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let queue=[],typing=null,full="",sound=false,ac=null,onDone=null,choosing=false,afterFn=null;
-  function blip(){if(!sound)return;try{ac=window.__audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=660+Math.random()*80;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.03)}catch(e){}}
+  function blip(){if(!sound)return;try{ac=window.__audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=(talk.querySelector('.who').textContent==="NAA"?940:660)+Math.random()*80;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.03)}catch(e){}}
   function runAfter(){const f=afterFn;afterFn=null;if(f)f()}
   function type(line,after,other){if(!other&&window.__wanLine)window.__wanLine(line);full=line;txt.textContent="";clearInterval(typing);opts.hidden=true;afterFn=after||null;
     if(still){txt.textContent=full;runAfter();return}
@@ -553,7 +553,7 @@ document.getElementById('copy').addEventListener('click',()=>{
   };
   // 「はなしかける」：いるページによって、話すことが変わる。話すたびに次の話題へ。
   const TALK={
-    home:[["＊ ここは 入り口。"],["＊ 背景の 点たちは\n　 ひとなつっこいらしい。"],["＊ いまは 修士2年。\n　 駒場の研究室で 実験の毎日。"],["＊ ひまがあれば 本を読んで、\n　 おいしいものを たべている。"]],
+    home:[["＊ ここは 入り口。"],["＊ 背景の 点たちは\n　 ひとなつっこいらしい。"],["＊ いまは 修士2年。\n　 駒場の研究室で 実験の毎日。"],["＊ ひまがあれば 本を読んで、\n　 おいしいものを たべている。"],["＊ ……ナーは よく しゃべる。","＊ ……おれの ぶんまで。",{who:"NAA",t:"＊ わんわんは しゃべらないから\n　 ちょうど いいの。"}]],
     diary:[["＊ 日記は ときどき ふえる。"],["＊ 2026年の3月は\n　 いそがしかった みたいだ。"],["＊ 喫煙所での 不定期な邂逅……。","＊ ……なんだか いいね。"],["＊ 人生設計は 6つも あるらしい。","＊ ぜんぶ やるつもり らしい。"]],
     projects:[["＊ 読書会と DJ は\n　 まだ 準備中らしい。"],["＊ ルジャンドルと レーベンシュテインを\n　 すこしずつ 訳している。"],["＊ 気になるものは\n　 OPEN から 中に入れる。"]],
     "komaba-gig":[["＊ 駒場で 音が鳴っていた\n　 2回ぶんの 記録。"],["＊ 写真は まだ 届いていない。"]],
@@ -572,6 +572,8 @@ document.getElementById('copy').addEventListener('click',()=>{
       if(h<5)lines.unshift("＊ こんな 夜ふけに……。");else if(h<10)lines.unshift("＊ おはよう。");else if(h>=22)lines.unshift("＊ もう おそいよ。")}
     if(total===12)lines=["＊ ……そんなに 話すことは\n　 もう ないよ。"];
     if(found.size===5&&count[v]===list.length+1)lines.push("＊ ✦を ぜんぶ 見つけた人だ……！");
+    // ときどき ナーが わりこんでくる（naa.js）
+    if(total>=3&&total!==12&&Math.random()<.3&&window.__naaChacha)lines=window.__naaChacha("talk",lines)||lines;
     say(lines);
   });
 
@@ -626,7 +628,21 @@ document.getElementById('copy').addEventListener('click',()=>{
   const helpers=()=>{let r=rec;try{r=Object.assign({},rec,JSON.parse(localStorage.getItem("plays")||"{}"))}catch(e){}return ["rabbit","balloon","hold","kanpai"].filter(k=>r[k])};
   const N=9,KW=n=>Math.max(.03,.16*Math.pow(.72,n)), KY=i=>78-i*6;
   const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
-  function bunny(cx,x,y,c){cx.fillStyle=c;cx.fillRect(x,y+4,12,8);cx.fillRect(x+8,y,4,6);cx.fillRect(x+3,y-6,2,8);cx.fillRect(x+6,y-5,2,7);cx.fillRect(x-2,y+6,3,3);cx.fillStyle="#000";cx.fillRect(x+9,y+2,1,1)}
+  // ナー（たれ耳のうさぎ）。#=体 o=耳のふち m=目 n=鼻。左上が (x-2, y)、足もとが y+12。
+  const NAA=[
+    "........#####...",
+    ".......##oo###..",
+    "......##o##o####",
+    "......##o##o####",
+    "..#####o###o#m#n",
+    ".######o###o#m##",
+    "#######o##o####.",
+    "########o#o####.",
+    "########oo####..",
+    "##############..",
+    ".#############..",
+    "..######..####.."];
+  function bunny(cx,x,y,c){NAA.forEach((r,j)=>{for(let i=0;i<r.length;i++){const k=r[i];if(k===".")continue;cx.fillStyle=k==="#"?c:k==="m"?MAG:"#000";cx.fillRect(x-2+i,y+j,1,1)}})}
   function ball(cx,x,y,r,c){cx.fillStyle=c;for(let v=-r;v<=r;v+=2){const w=Math.sqrt(Math.max(0,r*r-v*v))*.86;cx.fillRect(Math.round(x-w),Math.round(y+v*1.08),Math.round(w*2),3)}}
   // ヨー：50代のくたびれた長身。眼鏡、モアイのように すこし出た下唇。のけぞって歩き、ときどき前にかたむく。
   // 左向き、原点は足もと。o={ph:歩きの位相, walk, lean:+でのけぞり −で前傾, reach:0〜1 グラスを差し出す, hold:"glass"|"books", t}
@@ -779,16 +795,14 @@ document.getElementById('copy').addEventListener('click',()=>{
           if(!o.done&&o.x<34){o.done=true;g.n++;beep(520+g.n*6,.03);burst(g,42,o.k==="low"?72:38,g.n%10===0?1:.12)}
           if(o.x>34&&o.x<52){const up=g.y>.5;if((o.k==="low"&&!up)||(o.k==="high"&&up)){g.ph="over";beep(90,.25);
             const b=rec.rabbitBest||0;if(g.n>b){rec.rabbitBest=g.n;save()}if(g.n>=10)window.__played('rabbit');
-            say(g.n<10?["＊ うさぎが ころんだ。"]:["＊ "+g.n+"回 よこっとびした。"]);break}}}
+            const L=g.n<10?["＊ ナーが ころんだ。"]:["＊ "+g.n+"回 よこっとびした。"];say(g.n<10&&window.__naaChacha&&window.__naaChacha("fall",L)||L);break}}}
         g.obs=g.obs.filter(o=>o.x>-20)},
       draw:(g,cx)=>{
         const gy=80;cx.fillStyle=SUB;cx.fillRect(0,gy,W,1);
         g.obs.forEach(o=>{cx.fillStyle=INK;if(o.k==="low")cx.fillRect(o.x,gy-8,8,8);else{cx.fillRect(o.x,0,3,40);cx.fillRect(o.x-6,36,15,4)}});
         // うさぎ（ドット）
-        const ry=gy-14-g.y*34,x=36,c=g.ph==="over"?SUB:INK;cx.fillStyle=c;
-        cx.fillRect(x,ry+4,12,8);cx.fillRect(x+8,ry,4,6);cx.fillRect(x+3,ry-6,2,8);cx.fillRect(x+6,ry-5,2,7);
-        cx.fillRect(x-2,ry+6,3,3);cx.fillStyle="#000";cx.fillRect(x+9,ry+2,1,1);
-        if(g.y<.3){cx.fillStyle=c;cx.fillRect(x+1,ry+12,3,2);cx.fillRect(x+8,ry+12,3,2)}
+        const ry=gy-14-g.y*34,x=36,c=g.ph==="over"?SUB:INK;
+        bunny(cx,x,ry+2,c);
         if(g.ph==="run"&&g.y>.5){cx.fillStyle=MAG;cx.fillRect(x+4,gy-2,4,1)}
         if(g.ph==="ready")blink(cx,g);
         if(g.ph!=="ready")txt(cx,String(g.n),12,12,INK);
@@ -1126,5 +1140,6 @@ new MutationObserver(()=>{if(talk.hidden){cancelPress();endSpin();hideHand()}els
 </script>
 
 <script src="gag.js"></script>
+<script src="naa.js"></script>
 </body>
 </html>
