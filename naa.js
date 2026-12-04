@@ -79,11 +79,14 @@ window.__naaChacha=function(kind,lines){
   return null};
 // しばらく なにも しないと
 let idleT=null;
-function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if(talking()||!can()||ss("naaIdle"))return poke();ss("naaIdle","1");spend();say([N("＊ ひま？ わたしも。"),N("＊ じゃあ わたしの話 する？")])},45000)}
+function poke(){clearTimeout(idleT);if(window.__gaming)return;idleT=setTimeout(()=>{if(talking()||!can()||ss("naaIdle"))return poke();ss("naaIdle","1");spend();say([N("＊ ひま？ わたしも。"),N("＊ じゃあ わたしの話 する？")])},45000)}
 ["pointerdown","keydown","scroll","wheel","touchstart"].forEach(k=>addEventListener(k,poke,{passive:true}));poke();
 // 日記を 読んでいると
 let diaryT=null;
-function diary(){clearTimeout(diaryT);if(location.hash!=="#diary"||ss("naaDiary"))return;
+function diary(){clearTimeout(diaryT);if(window.__gaming||location.hash!=="#diary"||ss("naaDiary"))return;
   diaryT=setTimeout(()=>{if(location.hash!=="#diary"||talking()||!can())return;ss("naaDiary","1");spend();say([N("＊ その日 わたしが なに してたか\n　 知りたい？"),N("＊ ……おひるね。")])},20000)}
 addEventListener("hashchange",diary);diary();
+// 遊んでいるあいだは 数えない。遊び終わったところから 数え直す。
+addEventListener("game:start",()=>{clearTimeout(idleT);clearTimeout(diaryT)});
+addEventListener("game:end",()=>{poke();diary()});
 })();

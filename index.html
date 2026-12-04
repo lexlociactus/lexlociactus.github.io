@@ -681,7 +681,7 @@ window.__star=(function(){
     say(GLINT[k],found.size===5?()=>say(GLINT.all):null);
   }));
   paint();
-  window.__say=say;window.__talking=()=>!talk.hidden;window.__beep=(f,d)=>{if(!sound)return;try{ac=window.__audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.05))}catch(e){}};
+  window.__say=say;window.__talking=()=>!talk.hidden;window.__soundOn=()=>sound;window.__beep=(f,d)=>{if(!sound)return;try{ac=window.__audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.03;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.05))}catch(e){}};
   let seen=false;try{seen=sessionStorage.getItem('hello')==="1";sessionStorage.setItem('hello',"1")}catch(e){}
   if(!seen&&(location.hash===""||location.hash==="#home"))setTimeout(()=>say(["＊ ようこそ。"]),900);
 })();
@@ -835,6 +835,36 @@ window.__star=(function(){
       if(t>2.1)txt(cx,"zz",fx-34,fy-16,SUB,"center",9)}}
   };
 
+  // 助っ人ごとの効果音（おと：ON のときだけ）。音階ではなく、その助っ人らしい音にする。
+  function sfx(fn){if(!(window.__soundOn&&window.__soundOn()))return;const ac=window.__audio&&window.__audio();if(!ac)return;try{fn(ac,ac.currentTime)}catch(e){}}
+  function nz(ac,t0,dur,o){const len=Math.max(1,Math.floor(ac.sampleRate*dur)),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type=o.type||"bandpass";f.Q.value=o.q||1;
+    f.frequency.setValueAtTime(o.f||2000,t0);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t0+dur);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(o.v||.2,t0+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    s.connect(f).connect(g).connect(ac.destination);s.start(t0);s.stop(t0+dur+.02)}
+  function tn(ac,t0,dur,o){const os=ac.createOscillator(),g=ac.createGain();os.type=o.type||"sine";os.frequency.setValueAtTime(o.f,t0);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t0+dur);
+    if(o.vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=o.vib;lg.gain.value=o.vd||20;l.connect(lg).connect(os.frequency);l.start(t0);l.stop(t0+dur)}
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(o.v||.1,t0+(o.a||.006));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    os.connect(g).connect(ac.destination);os.start(t0);os.stop(t0+dur+.02)}
+  const SFX={
+    // ナー：前足の しゅパパパッ（風を切る音の連打）→ パシッ
+    rabbit:[[.5,(ac,t)=>{for(let i=0;i<9;i++)nz(ac,t+i*.07+Math.random()*.012,.055,{f:2600+Math.random()*900,f2:6500,q:2.5,v:.22})}],
+            [1.15,(ac,t)=>{nz(ac,t,.05,{type:"highpass",f:1800,v:.5});tn(ac,t,.07,{type:"square",f:1100,f2:280,v:.06})}]],
+    // 風船：ゴムが のびる キュウゥ → パン（はじける音と 低いドン）
+    balloon:[[.6,(ac,t)=>{tn(ac,t,.62,{type:"triangle",f:420,f2:980,vib:23,vd:35,v:.07,a:.05})}],
+             [1.25,(ac,t)=>{nz(ac,t,.16,{type:"lowpass",f:5000,f2:600,v:.75,a:.001});tn(ac,t,.18,{f:160,f2:45,v:.35,a:.002})}]],
+    // RAH：星の和音で「まかせろ」→ 杖に たまる パチパチ → イカヅチ（バリッ＋長いゴロゴロ）
+    hold:[[.35,(ac,t)=>{[392,587.3,784].forEach((f,i)=>tn(ac,t+i*.08,1.1,{f,v:.035,a:.08,vib:5,vd:3}))}],
+          [1.3,(ac,t)=>{for(let i=0;i<10;i++)nz(ac,t+Math.random()*.28,.02,{type:"highpass",f:5000+Math.random()*3000,v:.18})}],
+          [1.6,(ac,t)=>{nz(ac,t,.07,{type:"highpass",f:2500,v:.6,a:.001});nz(ac,t,1.6,{type:"lowpass",f:3500,f2:160,v:.7,a:.01});tn(ac,t,1.4,{f:62,f2:32,v:.35,a:.02});
+            nz(ac,t+.35,1.3,{type:"lowpass",f:420,f2:90,v:.4,a:.15})}]],
+    // ヨー：ヒック（しゃっくり）×2 → 倒れる ヒュッ → ゴン（にぶい音と 金属っぽい余韻）
+    kanpai:[[.25,(ac,t)=>tn(ac,t,.09,{f:260,f2:720,v:.12,a:.004})],[.75,(ac,t)=>tn(ac,t,.09,{f:240,f2:690,v:.12,a:.004})],
+            [1.38,(ac,t)=>nz(ac,t,.36,{f:350,f2:1400,q:1.5,v:.14,a:.08})],
+            [1.75,(ac,t)=>{tn(ac,t,.4,{f:190,f2:62,v:.5,a:.002});nz(ac,t,.06,{type:"lowpass",f:900,v:.35,a:.001});[523,1307,2096].forEach((f,i)=>tn(ac,t,.6-i*.12,{type:"triangle",f,v:.05/(i+1),a:.002}))}]]
+  };
+  Object.keys(SFX).forEach(k=>{if(CUT[k])CUT[k].sfx=SFX[k]});
+
   const GAMES={
     // タイミング：左右にゆれる印が、まんなかに来た瞬間に押す。わるたびに速く、狭くなる。9枚でクリア。
     // ほかの4つを クリアしてから やると、4枚わった あと、クリアした遊びの数だけ 助っ人が 続けて わりに来る（うさぎ・風船・星の守護神・ヨー の順）。
@@ -851,7 +881,7 @@ window.__star=(function(){
       step:(g,dt)=>{
         if(g.ph==="swing"){g.x+=g.dir*dt*(.9+g.n*.35);if(g.x>1){g.x=1;g.dir=-1}if(g.x<0){g.x=0;g.dir=1}}
         if(g.ph==="hit"&&(g.pt+=dt)>.55){if(g.n===4&&(g.help=helpers()).length){g.ph="cut";g.cut={no:g.help.shift(),t:0,hit:false};g.hi=0;progDock(()=>progLight(0))}else g.ph="swing"}
-        if(g.ph==="cut"){const c=g.cut,C=CUT[c.no];c.t+=dt;
+        if(g.ph==="cut"){const c=g.cut,C=CUT[c.no];c.t+=dt;c.si=c.si||0;while(C.sfx&&c.si<C.sfx.length&&c.t>=C.sfx[c.si][0])sfx(C.sfx[c.si++][1]);
           if(!c.hit&&c.t>=C.T){c.hit=true;g.n++;burst(g,160,KY(N-g.n),1);if(C.boom)C.boom(g)}
           if(c.t>=C.D){if(g.help&&g.help.length){g.cut={no:g.help.shift(),t:0,hit:false};progLight(++g.hi)}else{g.ph="swing";g.x=0;g.dir=1;setTimeout(progHome,350)}}}
         if(g.ph==="clear"){g.pt+=dt;
@@ -973,9 +1003,11 @@ window.__star=(function(){
   };
 
   let cur=null;
-  function close(){if(!cur)return;progHome(true);cancelAnimationFrame(cur.raf);cur.off&&cur.off();cur.el.remove();cur=null}
+  function close(){if(!cur)return;gaming(false);progHome(true);cancelAnimationFrame(cur.raf);cur.off&&cur.off();cur.el.remove();cur=null}
   // 進みぐあいのバーが、画面の下から遊び場のふちへ飛んできて、助っ人ひとりごとに 20% ぶん光る。終わったら下へ帰る。
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let dock=null;
+  // 遊んでいるあいだは「いま遊んでいる」と知らせる（ナーの茶々のタイマーは止まり、終わってから数え直す）
+  function gaming(on){if(!!window.__gaming===on)return;window.__gaming=on;dispatchEvent(new Event(on?"game:start":"game:end"))}
   function hop(el,dx,dy,back){if(calm||!el.animate)return;
     el.animate([{transform:`translate(${dx}px,${dy}px) scale(.85)`,opacity:back?1:.5},{transform:`translate(${dx*.45}px,${dy*.45-36}px) scale(1.2)`,opacity:1,offset:.55},{transform:"none",opacity:1}],{duration:back?700:850,easing:"cubic-bezier(.2,.7,.2,1)"})}
   function progDock(then){const el=document.getElementById('prog');if(!el||dock||!cur)return;
@@ -984,7 +1016,7 @@ window.__star=(function(){
     const fromY=r0.top>innerHeight?innerHeight+16:r0.top,fromX=r0.top>innerHeight?(innerWidth-r1.width)/2:r0.left;
     hop(el,fromX-r1.left,fromY-r1.top);beep(330,.06);setTimeout(()=>beep(660,.06),120);setTimeout(then,calm?0:700)}
   function progLight(i){const b=document.querySelector('#prog .bar');if(!b||!dock)return;const s=document.createElement('i');s.className='seg';s.style.left=(i*20)+'%';b.appendChild(s);
-    beep(880+i*220,.08);setTimeout(()=>beep(1320+i*220,.05),70)}
+    sfx((ac,t)=>{tn(ac,t,.5,{f:2093,v:.04,a:.003});tn(ac,t+.05,.45,{f:2637,v:.03,a:.003})})}
   function progHome(now){const el=document.getElementById('prog');if(!el||!dock)return;const ph=dock.ph;dock=null;
     const r1=el.getBoundingClientRect();el.classList.remove('docked');ph.replaceWith(el);const r0=el.getBoundingClientRect();
     if(!now)hop(el,r1.left-r0.left,r1.top-r0.top,true);
@@ -1008,7 +1040,7 @@ window.__star=(function(){
     x.addEventListener('click',e=>{e.stopPropagation();close();trigger.focus()});
     let last=performance.now();
     (function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;g.t+=dt;
-      const F=g.fx;if(F&&F.stop>0)F.stop-=dt;else G.step(g,dt);fxStep(g,dt);
+      const F=g.fx;if(F&&F.stop>0)F.stop-=dt;else G.step(g,dt);fxStep(g,dt);gaming(!/^(ready|over)$/.test(g.ph||"ready"));
       const sh=F?F.sh:0;el.style.transform=sh>.5?`translate(${R(-sh,sh)*.6}px,${R(-sh,sh)*.6}px)`:"";
       cx.setTransform(2,0,0,2,0,0);cx.fillStyle="#000";cx.fillRect(0,0,W,H);cx.translate(sh?R(-sh,sh)*.5:0,sh?R(-sh,sh)*.5:0);G.draw(g,cx);fxDraw(g,cx);
       if(cur&&cur.el===el)cur.raf=requestAnimationFrame(loop)})(last);
