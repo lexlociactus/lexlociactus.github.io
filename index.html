@@ -149,6 +149,13 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 .prog .bar b{position:absolute;inset:0 auto 0 0;width:0;background:var(--mag);transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
 .prog #progNum{min-width:3.2em;text-align:left;font-variant-numeric:tabular-nums}
 .prog.full #progNum{color:var(--mag)}
+/* 瓦割りで助っ人が来るとき、バーが遊び場のふちまで飛んでくる */
+.prog.docked{position:absolute;top:-12px;left:10px;z-index:3;background:#000;padding:2px 10px;pointer-events:none;color:var(--ink)}
+.prog.docked .bar{overflow:visible;height:4px}
+.prog.docked .bar b{background:#3a3a3a}
+.prog .bar i.seg{position:absolute;top:0;bottom:0;width:20%;background:#fff;box-shadow:0 0 8px #fff,0 0 18px var(--mag);animation:segIn 1s cubic-bezier(.2,.7,.2,1) forwards;transition:opacity .9s}
+.prog .bar i.seg.out{opacity:0}
+@keyframes segIn{0%{transform:scaleY(5);background:#fff}25%{transform:scaleY(3)}100%{transform:scaleY(1.6);background:var(--mag);box-shadow:0 0 6px var(--mag),0 0 14px var(--mag)}}
 
 /* 会話ウィンドウ */
 .talk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;width:min(560px,calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
@@ -398,7 +405,7 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 </section>
 
 <footer class="mono"><span class="found" aria-label="FOUND">FOUND <span id="foundDots" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span></span>
-<span class="prog" id="prog" role="img" aria-label="PLAY 0%">PLAY <span class="bar" aria-hidden="true"><b id="progBar"></b></span><span id="progNum" aria-hidden="true">0%</span></span>
+<span class="prog mono" id="prog" role="img" aria-label="PLAY 0%">PLAY <span class="bar" aria-hidden="true"><b id="progBar"></b></span><span id="progNum" aria-hidden="true">0%</span></span>
 <span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="tbtn" id="talkBtn">はなしかける</button><button type="button" class="tbtn" id="soundBtn" aria-pressed="false">おと：OFF</button></span>
 <span>© 2025–2026 SHUTO TAKAHASHI All Rights Reserved</span><span>SINCE 2025.03.19</span></footer>
 <div class="talk" id="talk" role="dialog" aria-live="polite" aria-label="会話" hidden><span class="who" hidden></span><p id="talkText"></p><div class="opts" id="talkOpts" hidden></div><span class="next" aria-hidden="true">▼</span></div>
@@ -843,10 +850,10 @@ window.__star=(function(){
         else{g.ph="miss";g.pt=0;beep(90,.2)}},
       step:(g,dt)=>{
         if(g.ph==="swing"){g.x+=g.dir*dt*(.9+g.n*.35);if(g.x>1){g.x=1;g.dir=-1}if(g.x<0){g.x=0;g.dir=1}}
-        if(g.ph==="hit"&&(g.pt+=dt)>.55){if(g.n===4&&(g.help=helpers()).length)g.ph="cut",g.cut={no:g.help.shift(),t:0,hit:false};else g.ph="swing"}
+        if(g.ph==="hit"&&(g.pt+=dt)>.55){if(g.n===4&&(g.help=helpers()).length){g.ph="cut";g.cut={no:g.help.shift(),t:0,hit:false};g.hi=0;progDock(()=>progLight(0))}else g.ph="swing"}
         if(g.ph==="cut"){const c=g.cut,C=CUT[c.no];c.t+=dt;
           if(!c.hit&&c.t>=C.T){c.hit=true;g.n++;burst(g,160,KY(N-g.n),1);if(C.boom)C.boom(g)}
-          if(c.t>=C.D){if(g.help&&g.help.length)g.cut={no:g.help.shift(),t:0,hit:false};else{g.ph="swing";g.x=0;g.dir=1}}}
+          if(c.t>=C.D){if(g.help&&g.help.length){g.cut={no:g.help.shift(),t:0,hit:false};progLight(++g.hi)}else{g.ph="swing";g.x=0;g.dir=1;setTimeout(progHome,350)}}}
         if(g.ph==="clear"){g.pt+=dt;
           if(g.fin<4&&g.pt>g.fin*.28){burst(g,R(60,260),R(20,70),1);g.fin++}
           if(g.pt>2.2){g.ph="over";rec.karateBest=N;save();window.__played('karate');say(["＊ 瓦を "+N+"枚 わった！","＊ 押忍。"])}}
@@ -966,7 +973,22 @@ window.__star=(function(){
   };
 
   let cur=null;
-  function close(){if(!cur)return;cancelAnimationFrame(cur.raf);cur.off&&cur.off();cur.el.remove();cur=null}
+  function close(){if(!cur)return;progHome(true);cancelAnimationFrame(cur.raf);cur.off&&cur.off();cur.el.remove();cur=null}
+  // 進みぐあいのバーが、画面の下から遊び場のふちへ飛んできて、助っ人ひとりごとに 20% ぶん光る。終わったら下へ帰る。
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let dock=null;
+  function hop(el,dx,dy,back){if(calm||!el.animate)return;
+    el.animate([{transform:`translate(${dx}px,${dy}px) scale(.85)`,opacity:back?1:.5},{transform:`translate(${dx*.45}px,${dy*.45-36}px) scale(1.2)`,opacity:1,offset:.55},{transform:"none",opacity:1}],{duration:back?700:850,easing:"cubic-bezier(.2,.7,.2,1)"})}
+  function progDock(then){const el=document.getElementById('prog');if(!el||dock||!cur)return;
+    const r0=el.getBoundingClientRect(),ph=document.createElement('span');ph.style.cssText=`display:inline-block;width:${r0.width}px;height:${r0.height}px`;el.replaceWith(ph);
+    el.classList.add('docked');cur.el.appendChild(el);dock={ph};const r1=el.getBoundingClientRect();
+    const fromY=r0.top>innerHeight?innerHeight+16:r0.top,fromX=r0.top>innerHeight?(innerWidth-r1.width)/2:r0.left;
+    hop(el,fromX-r1.left,fromY-r1.top);beep(330,.06);setTimeout(()=>beep(660,.06),120);setTimeout(then,calm?0:700)}
+  function progLight(i){const b=document.querySelector('#prog .bar');if(!b||!dock)return;const s=document.createElement('i');s.className='seg';s.style.left=(i*20)+'%';b.appendChild(s);
+    beep(880+i*220,.08);setTimeout(()=>beep(1320+i*220,.05),70)}
+  function progHome(now){const el=document.getElementById('prog');if(!el||!dock)return;const ph=dock.ph;dock=null;
+    const r1=el.getBoundingClientRect();el.classList.remove('docked');ph.replaceWith(el);const r0=el.getBoundingClientRect();
+    if(!now)hop(el,r1.left-r0.left,r1.top-r0.top,true);
+    const segs=el.querySelectorAll('.seg');setTimeout(()=>segs.forEach(x=>x.classList.add('out')),now?0:900);setTimeout(()=>segs.forEach(x=>x.remove()),now?950:1900)}
   function open(trigger){
     const k=trigger.dataset.play,G=GAMES[k];if(!G)return;
     if(cur&&cur.trigger===trigger){close();return}close();
