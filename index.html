@@ -832,8 +832,8 @@ document.getElementById('copy').addEventListener('click',()=>{
           rec.kanpaiN=(rec.kanpaiN||0)+1;save();
           const L=g.ms<250?["＊ かんぱい！","＊ 可及的速やかに。\n　 "+(g.ms/1000).toFixed(3)+"秒。"]:["＊ かんぱい！","＊ "+(g.ms/1000).toFixed(3)+"秒。"];
           // ヨーと 3回 かんぱいすると、ルジャンドルの話を するようになる
-          const LG=["＊ 訳は すすんでいるかね。","＊ ……ゆっくりで いい。\n　 ルジャンドルは 逃げない。"],n=rec.kanpaiN;
-          if(n===3||n===4)L.push({who:"YO",t:LG[n-3]});else if(n>4&&Math.random()<.25)L.push({who:"YO",t:LG[Math.floor(Math.random()*2)]});
+          const n=rec.kanpaiN;
+          if(n===3||n>4&&Math.random()<.25)L.push({who:"YO",t:"＊ 訳は すすんでいるかね。"});
           say(L)}},
       step:(g,dt)=>{
         if(g.ph==="wait"){g.pt+=dt;g.lt=g.pt>g.feint&&g.pt<g.feint+.55?-5:4;
