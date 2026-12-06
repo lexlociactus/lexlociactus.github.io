@@ -16,7 +16,7 @@ window.TR = {
     subtitle: "Leçons sur la communication industrielle",
     titleJa: "",                       // 訳題。決まったら入れる
     bib: [["刊行", "Paris, Seuil, 1982"]],
-    figure: null,                      // 図版 {src, alt, caption}
+    figure: {src: "img/legendre.jpg", alt: ""},   // 図版 {src, alt, caption}
     sections: []
   },
   lebensztejn: {
@@ -26,7 +26,7 @@ window.TR = {
     subtitle: "",
     titleJa: "",
     bib: [["刊行", ""]],               // 出版社・年。わかったら入れる
-    figure: null,
+    figure: {src: "img/lebensztejn.jpg", alt: ""},
     sections: []
   }
 };
