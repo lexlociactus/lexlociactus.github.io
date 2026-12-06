@@ -104,7 +104,7 @@ window.TR = {
   function yohStrip(box, key){
     const cv = el("canvas", "tr-yoh"); cv.setAttribute("aria-hidden", "true"); box.appendChild(cv);
     const cx = cv.getContext("2d"), H = 70, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let W = 0, y = null, wait = 6 + Math.random() * 8, last = 0, raf = 0;
+    let W = 0, y = null, wait = 3 + Math.random() * 3, last = 0, raf = 0;
     const view = () => box.closest("section.view");
     function size(){ W = Math.max(160, Math.round(cv.clientWidth / 2)); cv.width = W; cv.height = H; }
     function loop(now){
@@ -122,13 +122,14 @@ window.TR = {
         cx.save(); cx.translate(Math.round(y.x), H - 2);
         window.__yo(cx, {ph: y.ph, walk: true, lean: y.lean, t: y.t, hold: "books"});
         cx.restore();
-        if (y.x < -24){ y = null; wait = 25 + Math.random() * 35; }
+        if (y.x < -24){ y = null; wait = 10 + Math.random() * 10; }   // 通り過ぎたら 10〜20秒で また来る
       }
       cv.classList.toggle("on", !!y);
       raf = requestAnimationFrame(loop);
     }
     function start(){ if (still || raf || view().hidden) return; size(); raf = requestAnimationFrame(loop); }
-    addEventListener("hashchange", () => setTimeout(start, 0));
+    // ページに来るたび、ヨーが いなければ 2〜4秒で 来る（ほかのページから 戻ってきた時も）
+    addEventListener("hashchange", () => setTimeout(() => { if (!view().hidden && !y) wait = Math.min(wait, 2 + Math.random() * 2); start(); }, 0));
     document.addEventListener("visibilitychange", start);
     cv.addEventListener("click", e => {
       if (!y || !window.__say) return;
