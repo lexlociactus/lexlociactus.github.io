@@ -7,7 +7,7 @@
 <title>髙橋柊斗のホームページ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=EB+Garamond:ital@0;1&family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@400;500&display=swap">
 <style>
 /* Layout: cinematic black. Full-bleed hero with slow drifting strands, then a narrow centered column; section titles centered, widely tracked caps over a 【】 Japanese label. Single deliberate dark look. */
 :root{
@@ -222,6 +222,44 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
 .wan-scene-text{margin:0;width:100%;min-height:3.8em;white-space:pre-wrap;font-family:var(--pixel);font-size:16px;line-height:1.9;color:#fff;border:3px double #fff;border-radius:10px;padding:16px 20px 14px}
 .wan-hand[hidden],.wan-ring[hidden],.wan-flash[hidden],.wan-sparks[hidden],.wan-scene[hidden],.wan-realhand[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.wan-dizzy,.wan-holder.jiggle .wan-sprite,.wan-holder.hop .wan-sprite{animation:none}}
+
+/* 翻訳のページ（Legendre / Lebensztejn）。読むための静かな版面。訳文は明朝、原題は欧文のイタリック。 */
+.tr{--min:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--lat:"EB Garamond","Times New Roman",serif}
+.tr-head{display:grid;justify-items:center;gap:14px;text-align:center;padding-bottom:44px}
+.tr-orig{margin:0;font-family:var(--lat);font-style:italic;font-weight:400;font-size:clamp(23px,4.2vw,31px);line-height:1.35;letter-spacing:.01em;max-width:20em}
+.tr-sub{margin:-6px 0 0;font-family:var(--lat);font-style:italic;font-size:15px;color:var(--sub)}
+.tr-ja{margin:0;font-family:var(--min);font-size:14px;letter-spacing:.12em;color:var(--sub)}
+.tr-fig{margin:0 auto 48px;max-width:420px;text-align:center}
+.tr-fig img{display:block;width:100%;height:auto;filter:grayscale(1) contrast(1.04);opacity:.9}
+.tr-fig figcaption{margin-top:10px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--sub)}
+.tr-bib{display:grid;grid-template-columns:7.5em 1fr;margin:0 0 56px;font-size:13.5px}
+.tr-bib dt,.tr-bib dd{margin:0;padding:11px 0;border-top:1px solid var(--line)}
+.tr-bib dt{font-family:var(--mono);font-size:10px;letter-spacing:.26em;color:var(--sub);padding-top:14px}
+.tr-bib dd{color:#cfcfcf;min-width:0;overflow-wrap:anywhere}
+.tr-bib dd i{font-family:var(--lat);font-size:15px}
+.tr-bib .tbd{color:var(--sub)}
+.tr-toc{list-style:none;margin:0 0 24px;padding:0;border-top:1px solid var(--line)}
+.tr-toc li{border-bottom:1px solid var(--line)}
+.tr-toc a{display:grid;grid-template-columns:3.2em 1fr auto;gap:12px;padding:12px 0;background:none;font-family:var(--min);font-size:14px}
+.tr-toc a:hover .t{color:var(--mag)}
+.tr-toc .n,.tr-toc .p{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--sub);padding-top:4px}
+.tr-sec{padding-top:72px;scroll-margin-top:90px}
+.tr-sec h3{margin:0 0 30px;display:grid;justify-items:center;gap:8px;text-align:center;font-family:var(--min);font-weight:500;font-size:18px;letter-spacing:.1em}
+.tr-sec h3 .n{font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.34em;color:var(--sub)}
+.tr-sec h3 .o{font-family:var(--lat);font-style:italic;font-weight:400;font-size:14px;letter-spacing:.02em;color:var(--sub)}
+.tr-body p{margin:0;font-family:var(--min);font-size:16px;line-height:2.25;letter-spacing:.04em;text-indent:1em;text-align:justify;color:#dcdcdc}
+.tr-body p+p{margin-top:.2em}
+.tr-body sup{font-size:10px;line-height:0;margin-left:1px}
+.tr-body sup a{color:var(--sub);font-family:var(--mono)}
+.tr-body sup a:hover{color:var(--mag)}
+.tr-notes{margin:36px 0 0;padding:18px 0 0 1.6em;border-top:1px solid var(--line);font-size:12.5px;line-height:1.95;color:var(--sub)}
+.tr-notes li{padding-left:.3em}
+.tr-notes li:target{color:var(--ink)}
+.tr-meta{margin-top:18px;text-align:right;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--sub)}
+.tr-none{padding:72px 0 8px;text-align:center;font-family:var(--min);font-size:13px;letter-spacing:.3em;color:var(--sub)}
+.tr-yoh{display:block;width:100%;height:140px;margin-top:88px;image-rendering:pixelated;image-rendering:crisp-edges}
+.tr-yoh.on{cursor:pointer}
+@media (max-width:480px){.tr-bib{grid-template-columns:1fr}.tr-bib dd{border-top:0;padding-top:0}.tr-body p{font-size:15.5px}}
 </style>
 
 </head>
@@ -287,8 +325,8 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
       <div class="row"><span class="y">2024</span><div><h3><a href="https://note.com/gazamonologue" target="_blank" rel="noopener">ガザ・モノローグ</a></h3><p>このプロジェクトをささやかに手伝いました。</p></div><span class="k">EXTERNAL</span></div>
       <div class="row"><span class="y">2023–</span><div><h3>DJ出演</h3></div><span class="k">準備中</span></div>
       <div class="row"><span class="y">2021–</span><div><h3>読書会</h3></div><span class="k">準備中</span></div>
-      <div class="row"><span class="y">—</span><div><h3>Legendre を読む</h3><p>ピエール・ルジャンドルを読み、部分的に訳す。まずは『L'avant dernier des jours』から。</p></div><span class="k">READING</span></div>
-      <div class="row"><span class="y">—</span><div><h3>Lebensztejn を読む</h3><p>ジャン＝クロード・レーベンシュテインを読み、部分的に訳す。まずは『Manières de table』から。</p></div><span class="k">READING</span></div>
+      <div class="row"><span class="y">—</span><div><h3><a href="#legendre">Legendre を読む</a></h3><p>ピエール・ルジャンドルを読み、すこしずつ訳す。『Paroles poétiques échappées du texte』。</p></div><a class="go" href="#legendre">OPEN →</a></div>
+      <div class="row"><span class="y">—</span><div><h3><a href="#lebensztejn">Lebensztejn を読む</a></h3><p>ジャン＝クロード・レーベンシュテインを読み、すこしずつ訳す。『Manières de table』。</p></div><a class="go" href="#lebensztejn">OPEN →</a></div>
     </div>
   </div>
 </section>
@@ -355,6 +393,22 @@ footer{border-top:1px solid var(--line);margin-top:120px;padding-top:28px;displa
         </ul>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- 翻訳：Legendre -->
+<section class="view" data-view="legendre" hidden>
+  <div class="crumb"><a href="#projects">PROJECTS</a> / LEGENDRE</div>
+  <div class="block tr" data-tr="legendre">
+    <div class="sh"><h2>Legendre</h2><span class="ja">ピエール・ルジャンドルを訳す</span></div>
+  </div>
+</section>
+
+<!-- 翻訳：Lebensztejn -->
+<section class="view" data-view="lebensztejn" hidden>
+  <div class="crumb"><a href="#projects">PROJECTS</a> / LEBENSZTEJN</div>
+  <div class="block tr" data-tr="lebensztejn">
+    <div class="sh"><h2>Lebensztejn</h2><span class="ja">ジャン＝クロード・レーベンシュテインを訳す</span></div>
   </div>
 </section>
 
@@ -467,7 +521,7 @@ renderDiary("all");buildMonths();
 
 // 表示切り替え（#home など）
 const views=[...document.querySelectorAll('section.view')];
-const parent={"komaba-gig":"projects","france":"projects","bishoku":"projects"};
+const parent={"komaba-gig":"projects","france":"projects","bishoku":"projects","legendre":"projects","lebensztejn":"projects"};
 function route(){
   const h=location.hash.slice(1);const v=views.some(s=>s.dataset.view===h)?h:"home";
   views.forEach(s=>s.hidden=s.dataset.view!==v);
@@ -652,6 +706,8 @@ window.__star=(function(){
     france:[["＊ 「戦略」とだけ 書いてある。"],["＊ いつか フランスに\n　 滞在する つもりらしい。"]],
     bishoku:[[{q:"＊ おなか すいてる？",opts:[["はい",["＊ 郡山の 開成館で\n　 味噌クリームパスタを たべたらしい。","＊ ……いいなあ。"]],["いいえ",["＊ じゃあ 本を 喰らおう。","＊ 内田百閒『御馳走帖』なんて どう？"]]]}],["＊ 0次会は 主食。\n　 n次会は 酒と肴。"],["＊ 自炊編は まだ 白紙だ。"]],
     works:[["＊ 書いたもの・関わったものは 10こ。\n　 漫画も 音楽も ある。"],["＊ 『よこっとび』の 創刊号は\n　 うさぎの話 だけ。"],[{q:"＊ ニーチェ 読んだこと ある？",opts:[["ある",["＊ 「ツァラトゥストラの露」も\n　 読んでみて ほしいらしい。"]],["ない",["＊ ……そうか。","＊ 露の イメージから\n　 入るのも わるくない。"]]]}]],
+    legendre:[["＊ 1982年の 講義録。\n　 すこしずつ 訳していく らしい。"],["＊ 訳すのは 時間が かかる。"]],
+    lebensztejn:[["＊ テーブルの 作法……？"],["＊ 訳すのは 時間が かかる。"]],
     links:[["＊ 本は 読書メーター、\n　 映画は Filmarks に 記録している。"],["＊ 研究のことは researchmap に。"]],
     about:[["＊ 連絡は メールで。\n　 COPY ボタンが 便利だ。"],["＊ 2003年 うまれ。"]]
   };
@@ -799,6 +855,7 @@ window.__star=(function(){
     else if(o.hold==="books"){P(hx2,hy2+2,1,2,"#9a9a9a");const by=hy2+4,bx=hx2;P(bx-5,by-1,11,10,"#000");
       P(bx-4,by,9,2,"#d9d4c7");P(bx-4,by+2,9,1,"#3c3c3c");P(bx-3,by+3,8,2,INK);P(bx-3,by+5,8,1,"#3c3c3c");P(bx-4,by+6,9,2,"#d9d4c7");P(bx,by,1,8,"#9a9a9a")}
   }
+  window.__yo=yo;
   const CUT={
     // うさぎ：跳んできて、前足で しゅパパパッ
     rabbit:{D:1.9,T:1.15,draw:(g,cx,t,ty)=>{
@@ -1284,6 +1341,7 @@ new MutationObserver(()=>{if(talk.hidden){cancelPress();endSpin();hideHand();wan
 })();
 </script>
 
+<script src="honyaku.js"></script>
 <script src="gag.js"></script>
 <script src="naa.js"></script>
 </body>
