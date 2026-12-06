@@ -25,7 +25,7 @@ window.TR = {
     title: "Manières de table",
     subtitle: "",
     titleJa: "",
-    bib: [["刊行", ""]],               // 出版社・年。わかったら入れる
+    bib: [["刊行", "Bayard, coll. « Le rayon des curiosités », 2004"]],
     figure: {src: "img/lebensztejn.jpg", alt: ""},
     sections: []
   }
